@@ -41,7 +41,11 @@ A comprehensive terminal-based application for tracking 3D printing filament inv
 
 1. **Prerequisites**: Python 3.6 or higher
 2. **Download**: Save `filament_tracker.py` to your desired directory
-3. **Make executable** (optional):
+3. **Optional files**:
+   - `demo.py` - Demo script with sample data
+   - `CHANGELOG.md` - Version history and changes
+   - `UNLICENSE` - License information
+4. **Make executable** (optional):
    ```bash
    chmod +x filament_tracker.py
    ```
@@ -67,7 +71,8 @@ python3 filament_tracker.py
 9. **Inventory summary** - Overview statistics
 10. **Export data** - Backup to JSON file
 11. **Import data** - Restore from JSON file
-12. **Exit** - Close application
+12. **About/Version** - View application information and version details
+13. **Exit** - Close application
 
 ### Adding Filaments
 
@@ -235,7 +240,32 @@ Potential features for future versions:
 
 ## License
 
-This tool is provided as-is for personal use. Feel free to modify and adapt for your needs.
+This project is released under [The Unlicense](https://unlicense.org/), which is a public domain dedication. This means:
+
+- ✅ **Free to use**: Anyone can use this software for any purpose
+- ✅ **Free to modify**: You can modify and adapt the code to your needs
+- ✅ **Free to distribute**: You can share or redistribute the software
+- ✅ **No restrictions**: No copyright, patents, or other legal restrictions
+
+For the full legal text, see the [UNLICENSE](UNLICENSE) file in this repository.
+
+## Changelog
+
+For detailed information about changes between versions, see [CHANGELOG.md](CHANGELOG.md).
+
+### Version 2.0.0 (Current)
+- **Major Update**: Added comprehensive cost management system
+- Cost per gram calculator with automatic calculations
+- Inventory valuation and cost analysis dashboard
+- Multi-currency support
+- Enhanced database schema with cost fields
+- Database migration for existing installations
+
+### Version 1.0.0
+- Initial release with core filament management features
+- Print settings tracking
+- Search and organization tools
+- Data export/import functionality
 
 ## Support
 

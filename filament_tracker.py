@@ -4,10 +4,13 @@
 A terminal-based application for tracking filament inventory and print settings.
 """
 
+__version__ = "2.0.0"
+__author__ = "Filament Tracker Contributors"
+
 import sqlite3
 import json
 from datetime import datetime
-from typing import Dict, List, Optional, Union, Union, Union, Union, Union, Union, Union, Union, Union, Union
+from typing import Dict, List, Optional, Union
 import os
 
 class FilamentTracker:
@@ -352,6 +355,7 @@ class FilamentCLI:
         """Print application header."""
         print("=" * 60)
         print("🧵 3D PRINTING FILAMENT TRACKER")
+        print(f"📦 Version: {__version__}")
         print("=" * 60)
     
     def print_menu(self):
@@ -368,6 +372,7 @@ class FilamentCLI:
         print("9. Inventory summary")
         print("10. Export data")
         print("11. Import data")
+        print("12. About/Version")
         print("0. Exit")
         print("-" * 40)
     
@@ -577,6 +582,26 @@ class FilamentCLI:
             print(f"   {filament['brand']} {filament['color']} ({filament['filament_type']}): "
                   f"{filament['cost_per_gram']:.4f} {filament['currency']}/g")
     
+    def show_about(self):
+        """Display about/version information."""
+        print("\n📋 ABOUT 3D PRINTING FILAMENT TRACKER")
+        print("=" * 45)
+        print(f"Version: {__version__}")
+        print("Author: Filament Tracker Contributors")
+        print("\n📖 A comprehensive terminal-based application for tracking")
+        print("3D printing filament inventory, print settings, and cost analysis.")
+        print("\n✨ Features:")
+        print("• Filament inventory management")
+        print("• Print settings tracking")
+        print("• Cost per gram calculations")
+        print("• Cost analysis and comparisons")
+        print("• Data export/import")
+        print("• Search and organization")
+        print("\n📄 License: The Unlicense (Public Domain)")
+        print("📝 Changelog: See CHANGELOG.md for version history")
+        print("\n💡 For support, see the error messages and ensure")
+        print("you're using Python 3.6+ with standard library modules only.")
+    
     def export_data(self):
         """Export all data to JSON file."""
         filaments = self.tracker.list_filaments()
@@ -652,7 +677,7 @@ class FilamentCLI:
         
         while True:
             self.print_menu()
-            choice = input("Select option (0-11): ").strip()
+            choice = input("Select option (0-12): ").strip()
             
             if choice == '0':
                 print("👋 Goodbye!")
@@ -807,8 +832,12 @@ class FilamentCLI:
                 # Import data
                 self.import_data()
             
+            elif choice == '12':
+                # About/Version
+                self.show_about()
+            
             else:
-                print("❌ Invalid option. Please select 0-11.")
+                print("❌ Invalid option. Please select 0-12.")
             
             input("\nPress Enter to continue...")
 
