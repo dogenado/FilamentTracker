@@ -7,7 +7,7 @@ A terminal-based application for tracking filament inventory and print settings.
 import sqlite3
 import json
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union, Union, Union, Union, Union, Union, Union, Union, Union, Union
 import os
 
 class FilamentTracker:
@@ -27,10 +27,26 @@ class FilamentTracker:
                 color TEXT NOT NULL,
                 filament_type TEXT NOT NULL,
                 spool_count INTEGER DEFAULT 1,
+                spool_weight REAL,
+                spool_cost REAL,
+                currency TEXT DEFAULT 'USD',
                 created_date TEXT DEFAULT CURRENT_TIMESTAMP,
                 notes TEXT
             )
         ''')
+        
+        # Check if cost columns exist and add them if they don't
+        cursor.execute("PRAGMA table_info(filaments)")
+        columns = [column[1] for column in cursor.fetchall()]
+        
+        if 'spool_weight' not in columns:
+            cursor.execute("ALTER TABLE filaments ADD COLUMN spool_weight REAL")
+        
+        if 'spool_cost' not in columns:
+            cursor.execute("ALTER TABLE filaments ADD COLUMN spool_cost REAL")
+        
+        if 'currency' not in columns:
+            cursor.execute("ALTER TABLE filaments ADD COLUMN currency TEXT DEFAULT 'USD'")
         
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS print_settings (
@@ -57,7 +73,9 @@ class FilamentTracker:
         conn.close()
     
     def add_filament(self, brand: str, color: str, filament_type: str, 
-                    spool_count: int = 1, notes: str = "") -> Optional[int]:
+                    spool_count: int = 1, spool_weight: Union[float, None] = None, 
+                    spool_cost: Union[float, None] = None, currency: str = "USD", 
+                    notes: str = "") -> Optional[int]:
         """Add a new filament to the database."""
         if not brand or not color or not filament_type:
             print("❌ Brand, color, and filament type are required!")
@@ -67,9 +85,9 @@ class FilamentTracker:
         cursor = conn.cursor()
         
         cursor.execute('''
-            INSERT INTO filaments (brand, color, filament_type, spool_count, notes)
-            VALUES (?, ?, ?, ?, ?)
-        ''', (brand, color, filament_type, spool_count, notes))
+            INSERT INTO filaments (brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes))
         
         filament_id = cursor.lastrowid
         conn.commit()
@@ -127,7 +145,7 @@ class FilamentTracker:
         
         cursor.execute('''
             SELECT f.id, f.brand, f.color, f.filament_type, f.spool_count, 
-                   f.notes, f.created_date,
+                   f.spool_weight, f.spool_cost, f.currency, f.notes, f.created_date,
                    ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
                    ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
                    ps.scaling_y, ps.scaling_z, ps.retraction_distance, ps.retraction_speed
@@ -154,7 +172,7 @@ class FilamentTracker:
         search_pattern = f"%{search_term}%"
         cursor.execute('''
             SELECT f.id, f.brand, f.color, f.filament_type, f.spool_count,
-                   f.notes, f.created_date,
+                   f.spool_weight, f.spool_cost, f.currency, f.notes, f.created_date,
                    ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
                    ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
                    ps.scaling_y, ps.scaling_z, ps.retraction_distance, ps.retraction_speed
@@ -186,6 +204,95 @@ class FilamentTracker:
         conn.commit()
         conn.close()
         print(f"✅ Updated spool count for filament ID {filament_id} to {new_count}")
+    
+    def update_cost_info(self, filament_id: int, spool_weight: Union[float, None] = None, 
+                        spool_cost: Union[float, None] = None, currency: str = "USD") -> None:
+        """Update cost information for a filament."""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            UPDATE filaments SET spool_weight = ?, spool_cost = ?, currency = ? WHERE id = ?
+        ''', (spool_weight, spool_cost, currency, filament_id))
+        
+        conn.commit()
+        conn.close()
+        print(f"✅ Updated cost information for filament ID {filament_id}")
+    
+    def calculate_cost_per_gram(self, filament_id: int) -> Optional[float]:
+        """Calculate cost per gram for a specific filament."""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            SELECT spool_weight, spool_cost FROM filaments WHERE id = ?
+        ''', (filament_id,))
+        
+        result = cursor.fetchone()
+        conn.close()
+        
+        if result and result[0] and result[1] and result[0] > 0:
+            return result[1] / result[0]
+        return None
+    
+    def get_cost_analysis(self) -> Dict:
+        """Get cost analysis across all filaments."""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            SELECT id, brand, color, filament_type, spool_weight, spool_cost, currency, spool_count
+            FROM filaments
+            WHERE spool_weight IS NOT NULL AND spool_cost IS NOT NULL AND spool_weight > 0
+        ''')
+        
+        filaments_with_costs = cursor.fetchall()
+        conn.close()
+        
+        if not filaments_with_costs:
+            return {
+                'total_value': 0,
+                'total_weight': 0,
+                'average_cost_per_gram': 0,
+                'cheapest_filament': None,
+                'most_expensive_filament': None,
+                'filaments_with_costs': 0
+            }
+        
+        cost_per_gram_data = []
+        total_value = 0
+        total_weight = 0
+        
+        for filament in filaments_with_costs:
+            filament_id, brand, color, filament_type, weight, cost, currency, count = filament
+            cost_per_gram = cost / weight
+            total_value += cost * count
+            total_weight += weight * count
+            
+            cost_per_gram_data.append({
+                'id': filament_id,
+                'brand': brand,
+                'color': color,
+                'filament_type': filament_type,
+                'cost_per_gram': cost_per_gram,
+                'spool_cost': cost,
+                'spool_weight': weight,
+                'currency': currency,
+                'spool_count': count
+            })
+        
+        # Sort by cost per gram
+        cost_per_gram_data.sort(key=lambda x: x['cost_per_gram'])
+        
+        return {
+            'total_value': total_value,
+            'total_weight': total_weight,
+            'average_cost_per_gram': total_value / total_weight if total_weight > 0 else 0,
+            'cheapest_filament': cost_per_gram_data[0] if cost_per_gram_data else None,
+            'most_expensive_filament': cost_per_gram_data[-1] if cost_per_gram_data else None,
+            'filaments_with_costs': len(cost_per_gram_data),
+            'all_filaments': cost_per_gram_data
+        }
     
     def delete_filament(self, filament_id: int) -> None:
         """Delete a filament and its associated print settings."""
@@ -255,10 +362,12 @@ class FilamentCLI:
         print("3. List all filaments")
         print("4. Search filaments")
         print("5. Update spool count")
-        print("6. Delete filament")
-        print("7. Inventory summary")
-        print("8. Export data")
-        print("9. Import data")
+        print("6. Update cost information")
+        print("7. Cost analysis")
+        print("8. Delete filament")
+        print("9. Inventory summary")
+        print("10. Export data")
+        print("11. Import data")
         print("0. Exit")
         print("-" * 40)
     
@@ -276,9 +385,31 @@ class FilamentCLI:
             except ValueError:
                 print("❌ Please enter a valid number for spool count.")
         
+        print("\n💰 COST INFORMATION (optional):")
+        spool_weight = None
+        spool_cost = None
+        currency = "USD"
+        
+        try:
+            weight_input = input("Spool weight in grams (e.g., 1000 for 1kg): ").strip()
+            if weight_input:
+                spool_weight = float(weight_input)
+        except ValueError:
+            print("❌ Invalid weight format. Skipping cost information.")
+        
+        try:
+            cost_input = input("Spool cost (e.g., 29.99): ").strip()
+            if cost_input:
+                spool_cost = float(cost_input)
+        except ValueError:
+            print("❌ Invalid cost format. Skipping cost information.")
+        
+        if spool_weight is not None or spool_cost is not None:
+            currency = input("Currency (default USD): ").strip() or "USD"
+        
         notes = input("Notes (optional): ").strip()
         
-        return brand, color, filament_type, spool_count, notes
+        return brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes
     
     def get_print_settings_input(self) -> dict:
         """Get print settings from user."""
@@ -353,6 +484,19 @@ class FilamentCLI:
         print(f"📦 Spools: {filament['spool_count']}")
         print(f"📅 Added: {filament['created_date']}")
         
+        # Display cost information if available
+        if filament['spool_weight'] or filament['spool_cost']:
+            print(f"\n💰 COST INFORMATION:")
+            if filament['spool_weight']:
+                print(f"   Weight: {filament['spool_weight']}g")
+            if filament['spool_cost']:
+                print(f"   Cost: {filament['spool_cost']:.2f} {filament['currency']}")
+            
+            # Calculate and display cost per gram
+            cost_per_gram = self.tracker.calculate_cost_per_gram(filament['id'])
+            if cost_per_gram:
+                print(f"   Cost per gram: {cost_per_gram:.4f} {filament['currency']}/g")
+        
         if filament['notes']:
             print(f"📝 Notes: {filament['notes']}")
         
@@ -401,6 +545,38 @@ class FilamentCLI:
             for brand, count in summary['by_brand'].items():
                 print(f"   {brand}: {count} spools")
     
+    def display_cost_analysis(self, analysis: Dict):
+        """Display cost analysis."""
+        print("\n💰 COST ANALYSIS")
+        print("=" * 30)
+        
+        if analysis['filaments_with_costs'] == 0:
+            print("❌ No filaments with cost information found.")
+            print("💡 Add spool weight and cost to see cost analysis.")
+            return
+        
+        print(f"Total Inventory Value: {analysis['total_value']:.2f} {analysis['all_filaments'][0]['currency'] if analysis['all_filaments'] else 'USD'}")
+        print(f"Total Weight: {analysis['total_weight']:.0f}g")
+        print(f"Average Cost per Gram: {analysis['average_cost_per_gram']:.4f}")
+        print(f"Filaments with Cost Data: {analysis['filaments_with_costs']}")
+        
+        if analysis['cheapest_filament']:
+            cheapest = analysis['cheapest_filament']
+            print(f"\n💚 CHEAPEST: {cheapest['brand']} {cheapest['color']} ({cheapest['filament_type']})")
+            print(f"   Cost per gram: {cheapest['cost_per_gram']:.4f} {cheapest['currency']}")
+            print(f"   Spool: {cheapest['spool_weight']}g for {cheapest['spool_cost']:.2f} {cheapest['currency']}")
+        
+        if analysis['most_expensive_filament']:
+            expensive = analysis['most_expensive_filament']
+            print(f"\n💸 MOST EXPENSIVE: {expensive['brand']} {expensive['color']} ({expensive['filament_type']})")
+            print(f"   Cost per gram: {expensive['cost_per_gram']:.4f} {expensive['currency']}")
+            print(f"   Spool: {expensive['spool_weight']}g for {expensive['spool_cost']:.2f} {expensive['currency']}")
+        
+        print(f"\n📊 ALL FILAMENTS BY COST PER GRAM:")
+        for filament in analysis['all_filaments']:
+            print(f"   {filament['brand']} {filament['color']} ({filament['filament_type']}): "
+                  f"{filament['cost_per_gram']:.4f} {filament['currency']}/g")
+    
     def export_data(self):
         """Export all data to JSON file."""
         filaments = self.tracker.list_filaments()
@@ -431,10 +607,13 @@ class FilamentCLI:
                     color = filament['color']
                     filament_type = filament['filament_type']
                     spool_count = filament['spool_count']
+                    spool_weight = filament.get('spool_weight')
+                    spool_cost = filament.get('spool_cost')
+                    currency = filament.get('currency', 'USD')
                     notes = filament.get('notes', '')
                     
                     filament_id = self.tracker.add_filament(
-                        brand, color, filament_type, spool_count, notes
+                        brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes
                     )
                     
                     # Add print settings if they exist and filament was added successfully
@@ -473,7 +652,7 @@ class FilamentCLI:
         
         while True:
             self.print_menu()
-            choice = input("Select option (0-9): ").strip()
+            choice = input("Select option (0-11): ").strip()
             
             if choice == '0':
                 print("👋 Goodbye!")
@@ -482,9 +661,9 @@ class FilamentCLI:
             elif choice == '1':
                 # Add new filament
                 try:
-                    brand, color, filament_type, spool_count, notes = self.get_filament_input()
+                    brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes = self.get_filament_input()
                     filament_id = self.tracker.add_filament(
-                        brand, color, filament_type, spool_count, notes
+                        brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes
                     )
                     
                     # Ask if user wants to add print settings
@@ -556,6 +735,54 @@ class FilamentCLI:
                     print("\n❌ Operation cancelled")
             
             elif choice == '6':
+                # Update cost information
+                try:
+                    filaments = self.tracker.list_filaments()
+                    if not filaments:
+                        print("❌ No filaments found. Add some first!")
+                        continue
+                    
+                    print("\n📋 AVAILABLE FILAMENTS:")
+                    for f in filaments:
+                        print(f"{f['id']}: {f['brand']} {f['color']} ({f['filament_type']})")
+                    
+                    filament_id = int(input("\nEnter filament ID: "))
+                    
+                    print("\n💰 COST INFORMATION:")
+                    spool_weight = None
+                    spool_cost = None
+                    currency = "USD"
+                    
+                    try:
+                        weight_input = input("Spool weight in grams (e.g., 1000 for 1kg): ").strip()
+                        if weight_input:
+                            spool_weight = float(weight_input)
+                    except ValueError:
+                        print("❌ Invalid weight format.")
+                    
+                    try:
+                        cost_input = input("Spool cost (e.g., 29.99): ").strip()
+                        if cost_input:
+                            spool_cost = float(cost_input)
+                    except ValueError:
+                        print("❌ Invalid cost format.")
+                    
+                    if spool_weight is not None or spool_cost is not None:
+                        currency = input("Currency (default USD): ").strip() or "USD"
+                    
+                    self.tracker.update_cost_info(filament_id, spool_weight, spool_cost, currency)
+                
+                except ValueError:
+                    print("❌ Please enter a valid filament ID")
+                except KeyboardInterrupt:
+                    print("\n❌ Operation cancelled")
+            
+            elif choice == '7':
+                # Cost analysis
+                cost_analysis = self.tracker.get_cost_analysis()
+                self.display_cost_analysis(cost_analysis)
+            
+            elif choice == '8':
                 # Delete filament
                 try:
                     filament_id = int(input("Enter filament ID to delete: "))
@@ -567,21 +794,21 @@ class FilamentCLI:
                 except KeyboardInterrupt:
                     print("\n❌ Operation cancelled")
             
-            elif choice == '7':
+            elif choice == '9':
                 # Inventory summary
                 summary = self.tracker.get_inventory_summary()
                 self.display_inventory_summary(summary)
             
-            elif choice == '8':
+            elif choice == '10':
                 # Export data
                 self.export_data()
             
-            elif choice == '9':
+            elif choice == '11':
                 # Import data
                 self.import_data()
             
             else:
-                print("❌ Invalid option. Please select 0-9.")
+                print("❌ Invalid option. Please select 0-11.")
             
             input("\nPress Enter to continue...")
 

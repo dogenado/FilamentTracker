@@ -23,6 +23,9 @@ def demo_filament_tracker():
         color="Galaxy Black",
         filament_type="PLA",
         spool_count=3,
+        spool_weight=1000,  # 1kg spool
+        spool_cost=29.99,
+        currency="USD",
         notes="Premium quality, excellent for detailed prints"
     )
     
@@ -50,6 +53,9 @@ def demo_filament_tracker():
         color="White",
         filament_type="PLA",
         spool_count=2,
+        spool_weight=1000,  # 1kg spool
+        spool_cost=22.99,
+        currency="USD",
         notes="Good value, reliable for general purpose printing"
     )
     
@@ -72,6 +78,9 @@ def demo_filament_tracker():
         color="Clear",
         filament_type="PETG",
         spool_count=1,
+        spool_weight=1000,  # 1kg spool
+        spool_cost=34.99,
+        currency="USD",
         notes="Great for functional parts, chemical resistant"
     )
     
@@ -145,6 +154,26 @@ def demo_filament_tracker():
     print("\n📊 Final Inventory Summary:")
     final_summary = tracker.get_inventory_summary()
     print(f"Total Spools: {final_summary['total_spools']}")
+    
+    # Cost analysis
+    print("\n💰 Cost Analysis:")
+    cost_analysis = tracker.get_cost_analysis()
+    if cost_analysis['filaments_with_costs'] > 0:
+        print(f"Total Inventory Value: ${cost_analysis['total_value']:.2f}")
+        print(f"Total Weight: {cost_analysis['total_weight']:.0f}g")
+        print(f"Average Cost per Gram: ${cost_analysis['average_cost_per_gram']:.4f}")
+        
+        if cost_analysis['cheapest_filament']:
+            cheapest = cost_analysis['cheapest_filament']
+            print(f"\n💚 CHEAPEST: {cheapest['brand']} {cheapest['color']} ({cheapest['filament_type']})")
+            print(f"   Cost per gram: ${cheapest['cost_per_gram']:.4f}")
+        
+        if cost_analysis['most_expensive_filament']:
+            expensive = cost_analysis['most_expensive_filament']
+            print(f"\n💸 MOST EXPENSIVE: {expensive['brand']} {expensive['color']} ({expensive['filament_type']})")
+            print(f"   Cost per gram: ${expensive['cost_per_gram']:.4f}")
+    else:
+        print("No cost information available.")
     
     print("\n✅ Demo completed! Database saved as 'demo_filaments.db'")
     print("💡 Run 'python3 filament_tracker.py' to use the interactive interface")
