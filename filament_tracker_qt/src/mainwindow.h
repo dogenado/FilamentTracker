@@ -28,6 +28,8 @@
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QHeaderView>
+#include <QScrollArea>
+#include <QSplitter>
 
 #include "database.h"
 #include "addfilamentdialog.h"
@@ -50,7 +52,9 @@ private slots:
     void onDeleteFilament();
     void onRefreshData();
     void onSearchFilaments();
+#ifdef HAVE_CHARTS
     void onCostAnalysis();
+#endif
     void onInventorySummary();
     void onExportData();
     void onImportData();
@@ -72,6 +76,25 @@ private:
     
     void loadFilaments();
     void refreshDisplay();
+    
+    // Tab creation methods
+    void createFilamentsTab();
+    void createAddFilamentTab();
+#ifdef HAVE_CHARTS
+    void createCostAnalysisTab();
+#endif
+    void createInventoryTab();
+    void createSearchTab();
+    
+    // Update methods
+#ifdef HAVE_CHARTS
+    void updateCostAnalysis();
+#endif
+    void updateInventorySummary();
+    void clearAddForm();
+    
+    // Overloaded delete method
+    void onDeleteFilament(int filamentId);
     
     void showError(const QString &message);
     void showInfo(const QString &message);
@@ -121,7 +144,9 @@ private:
     QAction *m_deleteAction;
     QAction *m_refreshAction;
     QAction *m_searchAction;
+#ifdef HAVE_CHARTS
     QAction *m_costAnalysisAction;
+#endif
     QAction *m_inventoryAction;
     QAction *m_exportAction;
     QAction *m_importAction;
@@ -129,7 +154,9 @@ private:
     
     // Dialogs
     AddFilamentDialog *m_addDialog;
+#ifdef HAVE_CHARTS
     CostAnalysisDialog *m_costDialog;
+#endif
     SearchDialog *m_searchDialog;
     
     // Database

@@ -316,7 +316,7 @@ void SearchDialog::onExportResults()
                     .arg(filament.spoolCost)
                     .arg(filament.currency)
                     .arg(costPerGram)
-                    .arg(filament.notes.replace(",", ";")); // Escape commas in notes
+                    .arg(QString(filament.notes).replace(",", ";")); // Escape commas in notes
             }
             
             file.close();

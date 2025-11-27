@@ -11,12 +11,14 @@
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QScrollArea>
+#ifdef HAVE_CHARTS
 #include <QChart>
 #include <QChartView>
 #include <QBarSeries>
 #include <QBarSet>
 #include <QPieSeries>
 #include <QPieSlice>
+#endif
 
 #include "database.h"
 

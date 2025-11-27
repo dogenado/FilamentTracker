@@ -30,10 +30,17 @@ set(HEADERS
     src/searchdialog.h
 )
 
+# Add Charts files if available
+if(Qt6Charts_FOUND)
+    list(APPEND SOURCES src/costanalysisdialog.cpp)
+    list(APPEND HEADERS src/costanalysisdialog.h)
+endif()
+
 # UI files
 set(UI_FILES
     ui/mainwindow.ui
     ui/addfilamentdialog.ui
+    ui/costanalysisdialog.ui
     ui/searchdialog.ui
 )
 

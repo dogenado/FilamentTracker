@@ -42,13 +42,17 @@ MainWindow::MainWindow(QWidget *parent)
     , m_deleteAction(nullptr)
     , m_refreshAction(nullptr)
     , m_searchAction(nullptr)
+#ifdef HAVE_CHARTS
     , m_costAnalysisAction(nullptr)
+#endif
     , m_inventoryAction(nullptr)
     , m_exportAction(nullptr)
     , m_importAction(nullptr)
     , m_aboutAction(nullptr)
     , m_addDialog(nullptr)
+#ifdef HAVE_CHARTS
     , m_costDialog(nullptr)
+#endif
     , m_searchDialog(nullptr)
     , m_database(nullptr)
     , m_dataLoaded(false)
@@ -89,7 +93,9 @@ void MainWindow::setupUI()
     // Create tabs
     createFilamentsTab();
     createAddFilamentTab();
+#ifdef HAVE_CHARTS
     createCostAnalysisTab();
+#endif
     createInventoryTab();
     createSearchTab();
 }
@@ -235,6 +241,7 @@ void MainWindow::createAddFilamentTab()
     m_tabWidget->addTab(tab, "➕ Add Filament");
 }
 
+#ifdef HAVE_CHARTS
 void MainWindow::createCostAnalysisTab()
 {
     QWidget *tab = new QWidget();
@@ -299,6 +306,7 @@ void MainWindow::createCostAnalysisTab()
     
     m_tabWidget->addTab(tab, "💰 Cost Analysis");
 }
+#endif
 
 void MainWindow::createInventoryTab()
 {
@@ -430,7 +438,7 @@ void MainWindow::setupMenuBar()
     editMenu->addAction(m_addAction);
     
     m_editAction = new QAction("&Edit Filament", this);
-    m_editAction->setShortcut(QKeySequence::Edit);
+    m_editAction->setShortcut(QKeySequence(Qt::Key_E, Qt::ControlModifier));
     editMenu->addAction(m_editAction);
     
     m_deleteAction = new QAction("&Delete Filament", this);
@@ -450,8 +458,10 @@ void MainWindow::setupMenuBar()
     m_searchAction->setShortcut(QKeySequence::Find);
     viewMenu->addAction(m_searchAction);
     
+#ifdef HAVE_CHARTS
     m_costAnalysisAction = new QAction("&Cost Analysis", this);
     viewMenu->addAction(m_costAnalysisAction);
+#endif
     
     m_inventoryAction = new QAction("&Inventory Summary", this);
     viewMenu->addAction(m_inventoryAction);
@@ -474,7 +484,9 @@ void MainWindow::setupToolBar()
     toolBar->addSeparator();
     toolBar->addAction(m_refreshAction);
     toolBar->addAction(m_searchAction);
+#ifdef HAVE_CHARTS
     toolBar->addAction(m_costAnalysisAction);
+#endif
     toolBar->addAction(m_inventoryAction);
 }
 
@@ -498,16 +510,20 @@ void MainWindow::setupConnections()
     connect(m_clearSearchButton, &QPushButton::clicked, this, &MainWindow::onRefreshData);
     connect(m_addButton, &QPushButton::clicked, this, &MainWindow::onAddFilament);
     connect(m_clearButton, &QPushButton::clicked, this, &MainWindow::clearAddForm);
+#ifdef HAVE_CHARTS
     connect(m_refreshAnalysisButton, &QPushButton::clicked, this, &MainWindow::onCostAnalysis);
+#endif
     connect(m_refreshInventoryButton, &QPushButton::clicked, this, &MainWindow::onInventorySummary);
     
     // Menu and toolbar connections
     connect(m_addAction, &QAction::triggered, this, &MainWindow::onAddFilament);
     connect(m_editAction, &QAction::triggered, this, &MainWindow::onEditFilament);
-    connect(m_deleteAction, &QAction::triggered, this, &MainWindow::onDeleteFilament);
+    connect(m_deleteAction, &QAction::triggered, this, [this]() { onDeleteFilament(); });
     connect(m_refreshAction, &QAction::triggered, this, &MainWindow::onRefreshData);
     connect(m_searchAction, &QAction::triggered, this, &MainWindow::onSearchFilaments);
+#ifdef HAVE_CHARTS
     connect(m_costAnalysisAction, &QAction::triggered, this, &MainWindow::onCostAnalysis);
+#endif
     connect(m_inventoryAction, &QAction::triggered, this, &MainWindow::onInventorySummary);
     connect(m_exportAction, &QAction::triggered, this, &MainWindow::onExportData);
     connect(m_importAction, &QAction::triggered, this, &MainWindow::onImportData);
@@ -597,10 +613,13 @@ void MainWindow::refreshDisplay()
     m_filamentCountLabel->setText(QString("%1 filament%2").arg(m_filaments.size()).arg(m_filaments.size() != 1 ? "s" : ""));
     
     // Update other displays
+#ifdef HAVE_CHARTS
     updateCostAnalysis();
+#endif
     updateInventorySummary();
 }
 
+#ifdef HAVE_CHARTS
 void MainWindow::updateCostAnalysis()
 {
     m_costAnalysis = m_database->getCostAnalysis();
@@ -627,6 +646,7 @@ void MainWindow::updateCostAnalysis()
         m_expensiveLabel->setText("N/A");
     }
 }
+#endif
 
 void MainWindow::updateInventorySummary()
 {
@@ -663,7 +683,9 @@ void MainWindow::updateActionStates()
     m_editAction->setEnabled(hasSelection);
     m_deleteAction->setEnabled(hasSelection);
     m_searchAction->setEnabled(hasData);
+#ifdef HAVE_CHARTS
     m_costAnalysisAction->setEnabled(hasData);
+#endif
     m_inventoryAction->setEnabled(hasData);
 }
 
@@ -806,11 +828,13 @@ void MainWindow::onSearchFilaments()
     statusBar()->showMessage(QString("Found %1 result(s)").arg(m_filaments.size()), 3000);
 }
 
+#ifdef HAVE_CHARTS
 void MainWindow::onCostAnalysis()
 {
     updateCostAnalysis();
     m_tabWidget->setCurrentIndex(2); // Switch to cost analysis tab
 }
+#endif
 
 void MainWindow::onInventorySummary()
 {

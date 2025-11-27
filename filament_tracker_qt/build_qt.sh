@@ -80,22 +80,25 @@ if [ $? -eq 0 ]; then
     echo "✅ Build completed successfully!"
     echo "============================================="
     
-    # Find the executable
-    EXECUTABLE_NAME="filament_tracker_qt"
-    if [ -f "$EXECUTABLE_NAME" ]; then
-        echo "🚀 Executable: $(pwd)/$EXECUTABLE_NAME"
-        echo ""
-        echo "🎯 To run the application:"
-        echo "   cd $(pwd)"
-        echo "   ./$EXECUTABLE_NAME"
-        echo ""
-        echo "📋 Note: The application will look for 'filaments.db' in the parent directory."
-        echo "   Make sure the database file exists or run the terminal app first to create it."
-    else
-        echo "⚠️  Build completed but executable not found in expected location."
-        echo "📁 Build directory contents:"
-        ls -la
-    fi
+# Find the executable
+EXECUTABLE_NAME="FilamentTrackerQt"
+if [ -f "$EXECUTABLE_NAME" ]; then
+    echo "🚀 Executable: $(pwd)/$EXECUTABLE_NAME"
+    echo ""
+    echo "🎯 To run the application:"
+    echo "   cd $(pwd)"
+    echo "   ./$EXECUTABLE_NAME"
+    echo ""
+    echo "📋 Note: The application will look for 'filaments.db' in the parent directory."
+    echo "   Make sure the database file exists or run the terminal app first to create it."
+    echo ""
+    echo "✅ Build completed successfully!"
+else
+    echo "❌ Build completed but executable not found in expected location."
+    echo "📁 Build directory contents:"
+    ls -la
+    exit 1
+fi
 else
     echo "❌ Build failed!"
     exit 1
