@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>800</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>🧵 Filament Tracker - 3D Printing Inventory Management</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <item>
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="filamentsTab">
+       <attribute name="title">
+        <string>📦 Filaments</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="addFilamentTab">
+       <attribute name="title">
+        <string>➕ Add Filament</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="costAnalysisTab">
+       <attribute name="title">
+        <string>💰 Cost Analysis</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="inventoryTab">
+       <attribute name="title">
+        <string>📊 Inventory</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="searchTab">
+       <attribute name="title">
+        <string>🔍 Search</string>
+       </attribute>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1200</width>
+     <height>22</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

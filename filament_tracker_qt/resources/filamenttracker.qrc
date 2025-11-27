@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <!-- Add application resources here if needed -->
+        <!-- <file>images/icon.png</file> -->
+    </qresource>
+</RCC>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AddFilamentDialog</class>
+ <widget class="QDialog" name="AddFilamentDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>600</width>
+    <height>700</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Add Filament</string>
+  </property>
+  <widget class="QTabWidget" name="tabWidget">
+   <property name="currentIndex">
+    <number>0</number>
+   </property>
+   <widget class="QWidget" name="basicTab">
+    <attribute name="title">
+     <string>📦 Basic Info</string>
+    </attribute>
+   </widget>
+   <widget class="QWidget" name="costTab">
+    <attribute name="title">
+     <string>💰 Cost Info</string>
+    </attribute>
+   </widget>
+   <widget class="QWidget" name="settingsTab">
+    <attribute name="title">
+     <string>⚙️ Print Settings</string>
+    </attribute>
+   </widget>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
