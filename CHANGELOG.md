@@ -8,33 +8,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.0.0] - 2025-11-26
 
 ### Added
-- **Native Qt GUI Application**: Complete desktop interface built with C++/Qt6
+- **Native Qt GUI Application**: Desktop interface built with C++/Qt6
   - Professional dark theme with modern widgets
-  - Tabbed interface: Filaments, Add, Cost Analysis, Inventory, Search
+  - Tabbed interface: Filaments, Add Filament, Inventory, Search
   - Real-time data updates with direct SQLite integration
   - Cross-platform native performance (no Python dependency)
 - **Dual Interface Support**: Both terminal and GUI interfaces available
-  - Terminal app: Python-based CLI (existing functionality)
-  - GUI app: Native C++/Qt application
+  - Terminal app: Python-based CLI with full functionality (v3.0.0)
+  - GUI app: Native C++/Qt application with core features
   - Shared database: Both interfaces use the same `filaments.db`
 - **Enhanced Build System**: 
   - CMake configuration for cross-platform builds
   - Automated build script (`build_qt.sh`)
-  - Optional Qt Charts support for cost visualization
+  - Conditional Qt Charts support (graceful degradation when unavailable)
 - **Improved Project Structure**:
   - Separate `filament_tracker_qt/` directory for GUI application
   - Updated documentation for dual-interface setup
   - Enhanced .gitignore for build artifacts
 
+### GUI Features (Current Implementation)
+- **Filament Management**: View complete filament inventory in table format
+- **Add Filaments**: Form-based filament creation with validation
+- **Search Functionality**: Advanced search with real-time filtering
+- **Inventory Summary**: Overview statistics and summaries
+- **Database Integration**: Full compatibility with terminal app data
+
+### GUI Features (Requires Development)
+- **Edit Filaments**: Filament modification interface
+- **Cost Analysis**: Chart visualization (requires Qt Charts package)
+- **Print Settings**: GUI for print parameter management
+
 ### Changed
-- **Version Update**: Bumped to v3.0.0 for major GUI addition
-- **Documentation**: Updated README.md with both interfaces
+- **Version Update**: Bumped to v3.0.0 for GUI addition
+- **Documentation**: Updated README.md with both interfaces and current limitations
 - **Project Layout**: Reorganized for better maintainability
 
 ### Technical
 - **Qt6 Integration**: Modern Qt framework with Widgets and SQL modules
 - **Database Compatibility**: Maintains full compatibility with existing databases
 - **Build Requirements**: Qt6 development packages required for GUI build
+- **Conditional Compilation**: Graceful handling when Qt Charts unavailable
+- **Cross-Platform**: Build system supports Windows, macOS, Linux
+
+### Known Limitations
+- GUI editing features not yet implemented
+- Cost analysis charts require Qt Charts package installation
+- Print settings management needs GUI development
+- Some advanced features still terminal-only
 
 ## [2.0.0] - 2025-11-25
 

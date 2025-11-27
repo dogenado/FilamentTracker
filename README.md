@@ -19,8 +19,9 @@ The Filament Tracker helps you manage your filament collection with:
 
 ### GUI App (Qt)
 - Native desktop application with modern interface
-- Interactive charts and advanced search
+- View inventory, add filaments, search functionality
 - Cross-platform (Windows, macOS, Linux)
+- *Note: Some features still in development*
 
 Both interfaces share the same database file.
 
@@ -66,15 +67,21 @@ cd filament_tracker_qt
 ./build/FilamentTrackerQt
 ```
 
-## GUI vs Terminal Differences
+## Feature Comparison
 
 | Feature | Terminal | GUI |
 |---------|----------|-----|
-| Interface | Text-based | Modern desktop |
-| Charts | Text tables | Interactive charts |
-| Search | Basic text | Advanced filters |
-| Dependencies | Python only | Qt6 required |
-| Performance | Lightweight | Rich features |
+| **Interface** | Text-based | Modern desktop |
+| **Add Filaments** | ✅ Full form | ✅ Basic form |
+| **Edit Filaments** | ✅ Full editing | 🔄 In development |
+| **Delete Filaments** | ✅ Yes | 🔄 In development |
+| **Search** | ✅ Basic text | ✅ Advanced filters |
+| **Cost Analysis** | ✅ Text tables | 🔄 Charts (needs Qt Charts) |
+| **Print Settings** | ✅ Full management | 🔄 In development |
+| **Dependencies** | Python only | Qt6 required |
+| **Performance** | Lightweight | Rich features |
+
+**Current Status**: Terminal app has full functionality, GUI provides core viewing and adding capabilities with editing features in development.
 
 ## License
 
