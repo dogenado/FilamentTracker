@@ -2,6 +2,19 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.2] - 2025-11-28
+
+### Fixed
+- **Color Field Alignment**: Fixed inline alignment in add/edit filament dialog
+  - Color text box, preview swatch, and picker button now properly aligned
+  - Removed unnecessary widget container for better form layout
+  - Optimized spacing and sizing for consistency with other form fields
+
+- **Text Visibility**: Improved color column text readability in main table
+  - Removed explicit dark gray styling that made text barely legible
+  - Color text now uses default table text color for consistency
+  - Maintained visual color swatches while fixing text legibility
+
 ## [3.0.1] - 2025-11-28
 
 ### Added
