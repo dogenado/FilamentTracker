@@ -35,6 +35,7 @@ public:
         int id;
         QString brand;
         QString color;
+        QString colorHex;
         QString filamentType;
         int spoolCount;
         double spoolWeight;

@@ -10,6 +10,7 @@ AddFilamentDialog::AddFilamentDialog(Database *database, QWidget *parent)
     , m_colorPickerButton(nullptr)
     , m_colorPreviewLabel(nullptr)
     , m_typeComboBox(nullptr)
+    , m_otherTypeLineEdit(nullptr)
     , m_spoolCountSpinBox(nullptr)
     , m_weightSpinBox(nullptr)
     , m_costSpinBox(nullptr)
@@ -32,6 +33,7 @@ AddFilamentDialog::AddFilamentDialog(Database *database, QWidget *parent)
     , m_cancelButton(nullptr)
     , m_database(database)
     , m_isEditMode(false)
+    , m_storedColor(128, 128, 128) // Default gray
 {
     setWindowTitle("Add Filament");
     setModal(true);
@@ -72,9 +74,9 @@ void AddFilamentDialog::setupUI()
     m_colorPickerButton->setFixedSize(30, 30);
     m_colorPickerButton->setStyleSheet("QToolButton { padding: 2px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px; }");
     
-    m_colorPreviewLabel = new QLabel();
+    m_colorPreviewLabel = new QFrame();
     m_colorPreviewLabel->setFixedSize(24, 24);
-    m_colorPreviewLabel->setStyleSheet("QLabel { border: 1px solid #ccc; border-radius: 2px; }");
+    m_colorPreviewLabel->setStyleSheet("QFrame { border: 1px solid #ccc; border-radius: 2px; }");
     m_colorPreviewLabel->setAutoFillBackground(true);
     updateColorPreview(QColor(128, 128, 128)); // Default gray
     
@@ -86,8 +88,14 @@ void AddFilamentDialog::setupUI()
     basicLayout->addRow("Color *:", colorRowLayout);
     
     m_typeComboBox = new QComboBox();
-    m_typeComboBox->addItems({"PLA", "ABS", "PETG", "TPU", "Nylon", "Wood", "Metal", "Carbon Fiber", "Other"});
+    m_typeComboBox->addItems({"PLA", "ABS", "PETG", "TPU", "Nylon", "ASA", "PC", "PET", "Other"});
     basicLayout->addRow("Type *:", m_typeComboBox);
+    
+    // Create "Other" type text input (initially hidden)
+    m_otherTypeLineEdit = new QLineEdit();
+    m_otherTypeLineEdit->setPlaceholderText("Enter custom filament type...");
+    m_otherTypeLineEdit->setVisible(false);
+    basicLayout->addRow("", m_otherTypeLineEdit);
     
     m_spoolCountSpinBox = new QSpinBox();
     m_spoolCountSpinBox->setRange(0, 999);
@@ -272,6 +280,7 @@ void AddFilamentDialog::setupUI()
     connect(m_clearButton, &QPushButton::clicked, this, &AddFilamentDialog::clearForm);
     connect(m_cancelButton, &QPushButton::clicked, this, &AddFilamentDialog::onRejected);
     connect(m_colorPickerButton, &QPushButton::clicked, this, &AddFilamentDialog::onColorPickerClicked);
+    connect(m_typeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &AddFilamentDialog::onTypeComboBoxChanged);
     
     // Validate input as user types
     connect(m_brandLineEdit, &QLineEdit::textChanged, this, &AddFilamentDialog::validateInput);
@@ -289,8 +298,35 @@ void AddFilamentDialog::setFilament(const Database::Filament &filament)
     // Populate form fields
     m_brandLineEdit->setText(filament.brand);
     m_colorLineEdit->setText(filament.color);
-    updateColorPreview(getCurrentColor());
-    m_typeComboBox->setCurrentText(filament.filamentType);
+    
+    // Load the stored hex color if available, otherwise fall back to parsing
+    if (!filament.colorHex.isEmpty()) {
+        m_storedColor = QColor(filament.colorHex);
+    } else {
+        // Legacy data: try to parse color from the stored data, but don't override descriptive names
+        QColor parsedColor = QColor(filament.color);
+        if (parsedColor.isValid() && (filament.color.startsWith("#") || filament.color.length() <= 10)) {
+            // It's likely a hex code or simple color name
+            m_storedColor = parsedColor;
+        } else {
+            // It's a descriptive name, try to guess a reasonable color or use default
+            m_storedColor = guessColorFromName(filament.color);
+        }
+    }
+    updateColorPreview(m_storedColor);
+    
+    // Set filament type - handle custom types
+    int typeIndex = m_typeComboBox->findText(filament.filamentType);
+    if (typeIndex >= 0) {
+        m_typeComboBox->setCurrentIndex(typeIndex);
+        m_otherTypeLineEdit->setVisible(false);
+    } else {
+        // Custom type not in dropdown
+        m_typeComboBox->setCurrentText("Other");
+        m_otherTypeLineEdit->setText(filament.filamentType);
+        m_otherTypeLineEdit->setVisible(true);
+    }
+    
     m_spoolCountSpinBox->setValue(filament.spoolCount);
     m_weightSpinBox->setValue(filament.spoolWeight);
     m_costSpinBox->setValue(filament.spoolCost);
@@ -321,7 +357,20 @@ void AddFilamentDialog::onAccepted()
     // Populate filament data
     m_filament.brand = m_brandLineEdit->text().trimmed();
     m_filament.color = m_colorLineEdit->text().trimmed();
-    m_filament.filamentType = m_typeComboBox->currentText();
+    m_filament.colorHex = m_storedColor.name();
+    
+    // Handle filament type selection
+    if (m_typeComboBox->currentText() == "Other") {
+        m_filament.filamentType = m_otherTypeLineEdit->text().trimmed();
+        if (m_filament.filamentType.isEmpty()) {
+            QMessageBox::warning(this, "Validation Error", "Please enter a custom filament type or select a different type.");
+            m_otherTypeLineEdit->setFocus();
+            return;
+        }
+    } else {
+        m_filament.filamentType = m_typeComboBox->currentText();
+    }
+    
     m_filament.spoolCount = m_spoolCountSpinBox->value();
     m_filament.spoolWeight = m_weightSpinBox->value();
     m_filament.spoolCost = m_costSpinBox->value();
@@ -355,6 +404,11 @@ void AddFilamentDialog::validateInput()
     bool isValid = !m_brandLineEdit->text().trimmed().isEmpty() && 
                    !m_colorLineEdit->text().trimmed().isEmpty();
     
+    // Additional validation for "Other" type
+    if (m_typeComboBox->currentText() == "Other") {
+        isValid = isValid && !m_otherTypeLineEdit->text().trimmed().isEmpty();
+    }
+    
     m_addButton->setEnabled(isValid);
 }
 
@@ -378,6 +432,12 @@ bool AddFilamentDialog::validateForm()
         return false;
     }
     
+    if (m_typeComboBox->currentText() == "Other" && m_otherTypeLineEdit->text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Validation Error", "Custom filament type is required when 'Other' is selected");
+        m_otherTypeLineEdit->setFocus();
+        return false;
+    }
+    
     return true;
 }
 
@@ -385,8 +445,11 @@ void AddFilamentDialog::clearForm()
 {
     m_brandLineEdit->clear();
     m_colorLineEdit->clear();
-    updateColorPreview(QColor(128, 128, 128)); // Reset to default gray
+    m_storedColor = QColor(128, 128, 128); // Reset to default gray
+    updateColorPreview(m_storedColor);
     m_typeComboBox->setCurrentIndex(0);
+    m_otherTypeLineEdit->clear();
+    m_otherTypeLineEdit->setVisible(false);
     m_spoolCountSpinBox->setValue(1);
     m_weightSpinBox->setValue(0.0);
     m_costSpinBox->setValue(0.0);
@@ -410,27 +473,46 @@ void AddFilamentDialog::clearForm()
 
 void AddFilamentDialog::onColorPickerClicked()
 {
-    QColor currentColor = getCurrentColor();
-    QColor color = QColorDialog::getColor(currentColor, this, "Choose Filament Color", QColorDialog::ShowAlphaChannel);
+    QColor color = QColorDialog::getColor(m_storedColor, this, "Choose Filament Color");
     
     if (color.isValid()) {
-        updateColorPreview(color);
-        // If the text field is empty or contains a generic color name, update it with hex
-        if (m_colorLineEdit->text().isEmpty() || 
-            m_colorLineEdit->text().toLower() == "white" ||
-            m_colorLineEdit->text().toLower() == "black" ||
-            m_colorLineEdit->text().toLower() == "clear" ||
-            m_colorLineEdit->text().toLower() == "transparent") {
+        // Store the selected color independently
+        m_storedColor = color;
+        
+        // Update the color preview with the stored color
+        updateColorPreview(m_storedColor);
+        
+        // Only update text field if it's empty or contains a hex code
+        // Don't override descriptive color names like "Bloody Murder"
+        QString currentText = m_colorLineEdit->text().trimmed();
+        if (currentText.isEmpty() || 
+            currentText.startsWith("#") || 
+            currentText.toLower() == "white" ||
+            currentText.toLower() == "black" ||
+            currentText.toLower() == "clear" ||
+            currentText.toLower() == "transparent") {
             m_colorLineEdit->setText(color.name());
         }
     }
 }
 
+void AddFilamentDialog::onTypeComboBoxChanged()
+{
+    // Show/hide the "Other" text input based on selection
+    bool isOther = (m_typeComboBox->currentText() == "Other");
+    m_otherTypeLineEdit->setVisible(isOther);
+    if (isOther) {
+        m_otherTypeLineEdit->setFocus();
+    }
+    validateInput();
+}
+
 void AddFilamentDialog::updateColorPreview(const QColor &color)
 {
-    QString style = QString("QLabel { border: 1px solid #ccc; border-radius: 3px; background-color: %1; }")
+    QString style = QString("QFrame { border: 1px solid #ccc; border-radius: 3px; background-color: %1; }")
                      .arg(color.name());
     m_colorPreviewLabel->setStyleSheet(style);
+    m_colorPreviewLabel->update(); // Force immediate repaint
 }
 
 QColor AddFilamentDialog::getCurrentColor() const
@@ -457,5 +539,51 @@ QColor AddFilamentDialog::getCurrentColor() const
     if (colorText.toLower() == "clear" || colorText.toLower() == "transparent") return QColor(0, 0, 0, 0);
     
     // Default to gray if no valid color found
+    return QColor(128, 128, 128);
+}
+
+QColor AddFilamentDialog::guessColorFromName(const QString &colorName) const
+{
+    QString lowerName = colorName.toLower();
+    
+    // Try to extract color hints from descriptive names
+    if (lowerName.contains("red") || lowerName.contains("blood") || lowerName.contains("crimson") || lowerName.contains("ruby")) {
+        return QColor(200, 50, 50); // Dark red
+    }
+    if (lowerName.contains("orange") || lowerName.contains("ambrosia") || lowerName.contains("sunset") || lowerName.contains("fire")) {
+        return QColor(255, 140, 0); // Dark orange
+    }
+    if (lowerName.contains("yellow") || lowerName.contains("gold") || lowerName.contains("sun") || lowerName.contains("lemon")) {
+        return QColor(255, 215, 0); // Gold
+    }
+    if (lowerName.contains("green") || lowerName.contains("forest") || lowerName.contains("emerald") || lowerName.contains("lime")) {
+        return QColor(34, 139, 34); // Forest green
+    }
+    if (lowerName.contains("blue") || lowerName.contains("ocean") || lowerName.contains("sky") || lowerName.contains("navy")) {
+        return QColor(70, 130, 180); // Steel blue
+    }
+    if (lowerName.contains("purple") || lowerName.contains("violet") || lowerName.contains("lavender") || lowerName.contains("amethyst")) {
+        return QColor(147, 112, 219); // Medium purple
+    }
+    if (lowerName.contains("pink") || lowerName.contains("rose") || lowerName.contains("magenta") || lowerName.contains("fuchsia")) {
+        return QColor(255, 182, 193); // Light pink
+    }
+    if (lowerName.contains("black") || lowerName.contains("dark") || lowerName.contains("midnight") || lowerName.contains("shadow")) {
+        return QColor(50, 50, 50); // Dark gray
+    }
+    if (lowerName.contains("white") || lowerName.contains("snow") || lowerName.contains("ivory") || lowerName.contains("pearl")) {
+        return QColor(245, 245, 245); // Off-white
+    }
+    if (lowerName.contains("gray") || lowerName.contains("grey") || lowerName.contains("silver") || lowerName.contains("stone")) {
+        return QColor(128, 128, 128); // Gray
+    }
+    if (lowerName.contains("brown") || lowerName.contains("coffee") || lowerName.contains("chocolate") || lowerName.contains("bronze")) {
+        return QColor(139, 69, 19); // Saddle brown
+    }
+    if (lowerName.contains("clear") || lowerName.contains("transparent") || lowerName.contains("crystal")) {
+        return QColor(200, 200, 200, 100); // Semi-transparent light gray
+    }
+    
+    // Default to gray if no color hints found
     return QColor(128, 128, 128);
 }

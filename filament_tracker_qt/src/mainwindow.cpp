@@ -591,7 +591,13 @@ void MainWindow::refreshDisplay()
         colorLayout->setContentsMargins(5, 2, 5, 2);
         colorLayout->setSpacing(5);
         
-        QColor color = parseColor(filament.color);
+        QColor color;
+        if (!filament.colorHex.isEmpty()) {
+            color = QColor(filament.colorHex);
+        } else {
+            // Legacy data: fall back to parsing the color name
+            color = parseColor(filament.color);
+        }
         QWidget *swatch = createColorSwatch(color, filament.color);
         colorLayout->addWidget(swatch);
         

@@ -2,6 +2,46 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.3] - 2025-11-28
+
+### Fixed
+- **Color Picker Independence**: Separated visual color from descriptive color names
+  - Color picker now sets visual color independently without overriding descriptive names
+  - Descriptive names like "Bloody Murder" are preserved when using color picker
+  - Visual color and text name stored separately in database
+
+- **Filament Type Field Override**: Fixed database field mapping issue
+  - Resolved issue where color hex codes were overriding filament type field
+  - Corrected field position mapping in database queries
+  - Filament types now display correctly instead of hex codes
+
+- **Main Screen Color Display**: Improved color swatch placement
+  - Color swatches now appear only in the dedicated color column
+  - Removed duplicate color swatches from filament type column
+  - Clean, logical visual organization of color information
+
+### Enhanced
+- **Smart Color Loading**: Intelligent color handling for legacy and new data
+  - New filaments: Stores hex color separately from descriptive name
+  - Legacy filaments: Intelligently parses color names for visual representation
+  - Seamless backward compatibility with existing filament data
+
+- **Color Name Recognition**: Enhanced color name parsing
+  - Recognizes color hints from descriptive names (e.g., "Bloody Murder" → dark red)
+  - Supports 15+ color keyword patterns in descriptive names
+  - Improved color guessing algorithm for better visual representation
+
+### Database
+- **New Field**: Added `color_hex` column to filaments table
+  - Stores visual color independently from descriptive color name
+  - Automatic database migration for existing installations
+  - Enhanced data structure for better color management
+
+### Technical
+- **Refactored Color System**: Complete separation of visual and descriptive color data
+- **Updated Database Schema**: Enhanced filament structure with independent color storage
+- **Improved Dialog Logic**: Smarter color picker behavior with text preservation
+
 ## [3.0.2] - 2025-11-28
 
 ### Fixed

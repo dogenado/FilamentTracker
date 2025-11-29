@@ -141,6 +141,10 @@ void Database::createTables()
     if (!columns.contains("currency")) {
         query.exec("ALTER TABLE filaments ADD COLUMN currency TEXT DEFAULT 'USD'");
     }
+    
+    if (!columns.contains("color_hex")) {
+        query.exec("ALTER TABLE filaments ADD COLUMN color_hex TEXT");
+    }
 }
 
 bool Database::tableExists(const QString &tableName)
@@ -172,7 +176,7 @@ QList<Database::Filament> Database::getAllFilaments()
     
     QSqlQuery query(m_db);
     query.prepare(R"(
-        SELECT f.id, f.brand, f.color, f.filament_type, f.spool_count,
+        SELECT f.id, f.brand, f.color, f.color_hex, f.filament_type, f.spool_count,
                f.spool_weight, f.spool_cost, f.currency, f.created_date, f.notes,
                ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
                ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
@@ -192,27 +196,28 @@ QList<Database::Filament> Database::getAllFilaments()
         filament.id = query.value(0).toInt();
         filament.brand = query.value(1).toString();
         filament.color = query.value(2).toString();
-        filament.filamentType = query.value(3).toString();
-        filament.spoolCount = query.value(4).toInt();
-        filament.spoolWeight = query.value(5).toDouble();
-        filament.spoolCost = query.value(6).toDouble();
-        filament.currency = query.value(7).toString();
-        filament.createdDate = query.value(8).toString();
-        filament.notes = query.value(9).toString();
+        filament.colorHex = query.value(3).toString();
+        filament.filamentType = query.value(4).toString();
+        filament.spoolCount = query.value(5).toInt();
+        filament.spoolWeight = query.value(6).toDouble();
+        filament.spoolCost = query.value(7).toDouble();
+        filament.currency = query.value(8).toString();
+        filament.createdDate = query.value(9).toString();
+        filament.notes = query.value(10).toString();
         
         // Print settings
-        filament.nozzleTemp = query.value(10).toInt();
-        filament.bedTemp = query.value(11).toInt();
-        filament.printSpeed = query.value(12).toInt();
-        filament.layerHeight = query.value(13).toDouble();
-        filament.infillPercentage = query.value(14).toInt();
-        filament.extrusionMultiplier = query.value(15).toDouble();
-        filament.scalingX = query.value(16).toDouble();
-        filament.scalingY = query.value(17).toDouble();
-        filament.scalingZ = query.value(18).toDouble();
-        filament.retractionDistance = query.value(19).toDouble();
-        filament.retractionSpeed = query.value(20).toInt();
-        filament.settingsNotes = query.value(21).toString();
+        filament.nozzleTemp = query.value(11).toInt();
+        filament.bedTemp = query.value(12).toInt();
+        filament.printSpeed = query.value(13).toInt();
+        filament.layerHeight = query.value(14).toDouble();
+        filament.infillPercentage = query.value(15).toInt();
+        filament.extrusionMultiplier = query.value(16).toDouble();
+        filament.scalingX = query.value(17).toDouble();
+        filament.scalingY = query.value(18).toDouble();
+        filament.scalingZ = query.value(19).toDouble();
+        filament.retractionDistance = query.value(20).toDouble();
+        filament.retractionSpeed = query.value(21).toInt();
+        filament.settingsNotes = query.value(22).toString();
         
         filaments.append(filament);
     }
@@ -229,20 +234,23 @@ Database::Filament Database::getFilamentById(int id)
     }
     
     QSqlQuery query(m_db);
-    query.prepare("SELECT * FROM filaments WHERE id = ?");
+    query.prepare("SELECT id, brand, color, color_hex, filament_type, spool_count, "
+                  "spool_weight, spool_cost, currency, created_date, notes "
+                  "FROM filaments WHERE id = ?");
     query.addBindValue(id);
     
     if (query.exec() && query.next()) {
         filament.id = query.value(0).toInt();
         filament.brand = query.value(1).toString();
         filament.color = query.value(2).toString();
-        filament.filamentType = query.value(3).toString();
-        filament.spoolCount = query.value(4).toInt();
-        filament.spoolWeight = query.value(5).toDouble();
-        filament.spoolCost = query.value(6).toDouble();
-        filament.currency = query.value(7).toString();
-        filament.createdDate = query.value(8).toString();
-        filament.notes = query.value(9).toString();
+        filament.colorHex = query.value(3).toString();
+        filament.filamentType = query.value(4).toString();
+        filament.spoolCount = query.value(5).toInt();
+        filament.spoolWeight = query.value(6).toDouble();
+        filament.spoolCost = query.value(7).toDouble();
+        filament.currency = query.value(8).toString();
+        filament.createdDate = query.value(9).toString();
+        filament.notes = query.value(10).toString();
     }
     
     return filament;
@@ -256,13 +264,14 @@ bool Database::addFilament(const Filament &filament)
     
     QSqlQuery query(m_db);
     query.prepare(R"(
-        INSERT INTO filaments (brand, color, filament_type, spool_count, 
+        INSERT INTO filaments (brand, color, color_hex, filament_type, spool_count, 
                               spool_weight, spool_cost, currency, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     )");
     
     query.addBindValue(filament.brand);
     query.addBindValue(filament.color);
+    query.addBindValue(filament.colorHex);
     query.addBindValue(filament.filamentType);
     query.addBindValue(filament.spoolCount);
     query.addBindValue(filament.spoolWeight);
@@ -287,13 +296,14 @@ bool Database::updateFilament(const Filament &filament)
     
     QSqlQuery query(m_db);
     query.prepare(R"(
-        UPDATE filaments SET brand=?, color=?, filament_type=?, spool_count=?,
+        UPDATE filaments SET brand=?, color=?, color_hex=?, filament_type=?, spool_count=?,
                             spool_weight=?, spool_cost=?, currency=?, notes=?
         WHERE id=?
     )");
     
     query.addBindValue(filament.brand);
     query.addBindValue(filament.color);
+    query.addBindValue(filament.colorHex);
     query.addBindValue(filament.filamentType);
     query.addBindValue(filament.spoolCount);
     query.addBindValue(filament.spoolWeight);
