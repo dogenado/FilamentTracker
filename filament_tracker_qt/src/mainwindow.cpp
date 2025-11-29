@@ -596,7 +596,7 @@ void MainWindow::refreshDisplay()
         colorLayout->addWidget(swatch);
         
         QLabel *colorLabel = new QLabel(filament.color);
-        colorLabel->setStyleSheet("QLabel { color: #333; }");
+        // Remove explicit color styling to match other columns
         colorLayout->addWidget(colorLabel);
         colorLayout->addStretch();
         
