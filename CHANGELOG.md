@@ -2,6 +2,32 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.1] - 2025-11-28
+
+### Added
+- **Color Picker System**: Visual color selection for filaments
+  - System color dialog with hex color support
+  - Live color preview in add/edit filament dialog
+  - Color swatches displayed in main filament table
+  - Support for both hex values and common color names
+
+### UI Improvements
+- **Enhanced Color Display**: 
+  - Visual color swatches in filament table
+  - Color picker button (🎨) in add/edit dialog
+  - Automatic hex value insertion from color picker
+  - Support for 15+ common color names
+
+- **Status Bar Fix**: Resolved text artifacting issues
+  - Improved widget layout with proper spacing
+  - Permanent widget positioning to prevent overlap
+  - Clean, non-overlapping status bar display
+
+### Technical
+- **Color Parser**: Robust color parsing supporting hex and named colors
+- **Widget Enhancement**: Custom color swatch widgets for table display
+- **Dialog Improvements**: Enhanced add/edit filament dialog with color controls
+
 ## [3.0.0] - 2025-11-28
 
 ### Added
