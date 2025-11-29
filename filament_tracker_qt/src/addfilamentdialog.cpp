@@ -59,10 +59,8 @@ void AddFilamentDialog::setupUI()
     m_brandLineEdit->setPlaceholderText("e.g., Prusa, eSUN, Hatchbox");
     basicLayout->addRow("Brand *:", m_brandLineEdit);
     
-    // Color input with picker
-    QWidget *colorWidget = new QWidget();
-    QHBoxLayout *colorLayout = new QHBoxLayout(colorWidget);
-    colorLayout->setContentsMargins(0, 0, 0, 0);
+    // Color input with picker - create inline layout
+    QHBoxLayout *colorRowLayout = new QHBoxLayout();
     
     m_colorLineEdit = new QLineEdit();
     m_colorLineEdit->setPlaceholderText("e.g., Galaxy Black, White, Clear");
@@ -71,19 +69,21 @@ void AddFilamentDialog::setupUI()
     m_colorPickerButton = new QToolButton();
     m_colorPickerButton->setText("🎨");
     m_colorPickerButton->setToolTip("Choose color");
-    m_colorPickerButton->setStyleSheet("QToolButton { padding: 5px; font-size: 16px; }");
+    m_colorPickerButton->setFixedSize(30, 30);
+    m_colorPickerButton->setStyleSheet("QToolButton { padding: 2px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px; }");
     
     m_colorPreviewLabel = new QLabel();
-    m_colorPreviewLabel->setFixedSize(30, 30);
-    m_colorPreviewLabel->setStyleSheet("QLabel { border: 1px solid #ccc; border-radius: 3px; }");
+    m_colorPreviewLabel->setFixedSize(24, 24);
+    m_colorPreviewLabel->setStyleSheet("QLabel { border: 1px solid #ccc; border-radius: 2px; }");
     m_colorPreviewLabel->setAutoFillBackground(true);
     updateColorPreview(QColor(128, 128, 128)); // Default gray
     
-    colorLayout->addWidget(m_colorLineEdit, 1);
-    colorLayout->addWidget(m_colorPreviewLabel);
-    colorLayout->addWidget(m_colorPickerButton);
+    colorRowLayout->addWidget(m_colorLineEdit, 1);
+    colorRowLayout->addWidget(m_colorPreviewLabel);
+    colorRowLayout->addWidget(m_colorPickerButton);
+    colorRowLayout->setSpacing(5);
     
-    basicLayout->addRow("Color *:", colorWidget);
+    basicLayout->addRow("Color *:", colorRowLayout);
     
     m_typeComboBox = new QComboBox();
     m_typeComboBox->addItems({"PLA", "ABS", "PETG", "TPU", "Nylon", "Wood", "Metal", "Carbon Fiber", "Other"});
