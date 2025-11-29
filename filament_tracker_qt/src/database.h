@@ -20,6 +20,9 @@ public:
     explicit Database(QObject *parent = nullptr);
     ~Database();
     
+    // Make m_db accessible to main window for print settings updates
+    friend class MainWindow;
+    
     bool initialize();
     void close();
     
@@ -89,6 +92,8 @@ public:
     
     // Print settings
     bool addPrintSettings(int filamentId, const Filament &settings);
+    bool updatePrintSettings(int filamentId, const Filament &settings);
+    bool deletePrintSettings(int filamentId);
     
     // Data export/import
     QString exportData();

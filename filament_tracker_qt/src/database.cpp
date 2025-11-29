@@ -552,6 +552,38 @@ bool Database::addPrintSettings(int filamentId, const Filament &settings)
     return true;
 }
 
+bool Database::updatePrintSettings(int filamentId, const Filament &settings)
+{
+    if (!m_initialized || filamentId <= 0) {
+        return false;
+    }
+    
+    // Delete existing settings first
+    deletePrintSettings(filamentId);
+    
+    // Add new settings
+    return addPrintSettings(filamentId, settings);
+}
+
+bool Database::deletePrintSettings(int filamentId)
+{
+    if (!m_initialized || filamentId <= 0) {
+        return false;
+    }
+    
+    QSqlQuery query(m_db);
+    query.prepare("DELETE FROM print_settings WHERE filament_id = ?");
+    query.addBindValue(filamentId);
+    
+    if (!query.exec()) {
+        emit databaseError("Failed to delete print settings: " + query.lastError().text());
+        return false;
+    }
+    
+    emit dataChanged();
+    return true;
+}
+
 QString Database::exportData()
 {
     QJsonObject root;
@@ -572,6 +604,20 @@ QString Database::exportData()
         filamentObj["currency"] = filament.currency;
         filamentObj["created_date"] = filament.createdDate;
         filamentObj["notes"] = filament.notes;
+        
+        // Print settings
+        filamentObj["nozzle_temp"] = filament.nozzleTemp;
+        filamentObj["bed_temp"] = filament.bedTemp;
+        filamentObj["print_speed"] = filament.printSpeed;
+        filamentObj["layer_height"] = filament.layerHeight;
+        filamentObj["infill_percentage"] = filament.infillPercentage;
+        filamentObj["extrusion_multiplier"] = filament.extrusionMultiplier;
+        filamentObj["scaling_x"] = filament.scalingX;
+        filamentObj["scaling_y"] = filament.scalingY;
+        filamentObj["scaling_z"] = filament.scalingZ;
+        filamentObj["retraction_distance"] = filament.retractionDistance;
+        filamentObj["retraction_speed"] = filament.retractionSpeed;
+        filamentObj["settings_notes"] = filament.settingsNotes;
         
         filamentsArray.append(filamentObj);
     }
@@ -607,7 +653,32 @@ bool Database::importData(const QString &jsonData)
         filament.currency = filamentObj["currency"].toString();
         filament.notes = filamentObj["notes"].toString();
         
-        addFilament(filament);
+        // Print settings
+        filament.nozzleTemp = filamentObj["nozzle_temp"].toInt();
+        filament.bedTemp = filamentObj["bed_temp"].toInt();
+        filament.printSpeed = filamentObj["print_speed"].toInt();
+        filament.layerHeight = filamentObj["layer_height"].toDouble();
+        filament.infillPercentage = filamentObj["infill_percentage"].toInt();
+        filament.extrusionMultiplier = filamentObj["extrusion_multiplier"].toDouble();
+        filament.scalingX = filamentObj["scaling_x"].toDouble();
+        filament.scalingY = filamentObj["scaling_y"].toDouble();
+        filament.scalingZ = filamentObj["scaling_z"].toDouble();
+        filament.retractionDistance = filamentObj["retraction_distance"].toDouble();
+        filament.retractionSpeed = filamentObj["retraction_speed"].toInt();
+        filament.settingsNotes = filamentObj["settings_notes"].toString();
+        
+        if (addFilament(filament)) {
+            // Add print settings if any are specified
+            if (filament.nozzleTemp > 0 || filament.bedTemp > 0 || filament.printSpeed > 0 ||
+                filament.layerHeight > 0.0 || filament.infillPercentage > 0 || 
+                filament.extrusionMultiplier != 1.0 || filament.scalingX != 1.0 || 
+                filament.scalingY != 1.0 || filament.scalingZ != 1.0 || 
+                filament.retractionDistance > 0.0 || filament.retractionSpeed > 0 ||
+                !filament.settingsNotes.isEmpty()) {
+                
+                addPrintSettings(filament.id, filament);
+            }
+        }
     }
     
     return true;

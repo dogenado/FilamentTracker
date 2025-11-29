@@ -172,8 +172,8 @@ void SearchDialog::setupUI()
     QVBoxLayout *resultsLayout = new QVBoxLayout(resultsGroup);
     
     m_resultsTable = new QTableWidget();
-    m_resultsTable->setColumnCount(9);
-    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Notes"};
+    m_resultsTable->setColumnCount(13);
+    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Nozzle", "Bed", "Speed", "Layer", "Notes"};
     m_resultsTable->setHorizontalHeaderLabels(headers);
     m_resultsTable->horizontalHeader()->setStretchLastSection(true);
     m_resultsTable->verticalHeader()->setVisible(false);
@@ -183,14 +183,18 @@ void SearchDialog::setupUI()
     
     // Set column widths
     m_resultsTable->setColumnWidth(0, 50);   // ID
-    m_resultsTable->setColumnWidth(1, 120);  // Brand
-    m_resultsTable->setColumnWidth(2, 100);  // Color
-    m_resultsTable->setColumnWidth(3, 80);   // Type
-    m_resultsTable->setColumnWidth(4, 70);   // Spools
-    m_resultsTable->setColumnWidth(5, 80);   // Weight
-    m_resultsTable->setColumnWidth(6, 80);   // Cost
-    m_resultsTable->setColumnWidth(7, 80);   // Cost/g
-    m_resultsTable->setColumnWidth(8, 200);  // Notes
+    m_resultsTable->setColumnWidth(1, 100);  // Brand
+    m_resultsTable->setColumnWidth(2, 80);   // Color
+    m_resultsTable->setColumnWidth(3, 70);   // Type
+    m_resultsTable->setColumnWidth(4, 60);   // Spools
+    m_resultsTable->setColumnWidth(5, 70);   // Weight
+    m_resultsTable->setColumnWidth(6, 70);   // Cost
+    m_resultsTable->setColumnWidth(7, 70);   // Cost/g
+    m_resultsTable->setColumnWidth(8, 70);   // Nozzle
+    m_resultsTable->setColumnWidth(9, 60);   // Bed
+    m_resultsTable->setColumnWidth(10, 70);  // Speed
+    m_resultsTable->setColumnWidth(11, 70);  // Layer
+    m_resultsTable->setColumnWidth(12, 150); // Notes
     
     resultsLayout->addWidget(m_resultsTable);
     
@@ -488,7 +492,20 @@ void SearchDialog::updateResults()
         }
         m_resultsTable->setItem(row, 7, new QTableWidgetItem(costPerGramText));
         
-        m_resultsTable->setItem(row, 8, new QTableWidgetItem(filament.notes));
+        // Print settings columns
+        QString nozzleText = filament.nozzleTemp > 0 ? QString::number(filament.nozzleTemp) + "°C" : "";
+        m_resultsTable->setItem(row, 8, new QTableWidgetItem(nozzleText));
+        
+        QString bedText = filament.bedTemp > 0 ? QString::number(filament.bedTemp) + "°C" : "";
+        m_resultsTable->setItem(row, 9, new QTableWidgetItem(bedText));
+        
+        QString speedText = filament.printSpeed > 0 ? QString::number(filament.printSpeed) + "mm/s" : "";
+        m_resultsTable->setItem(row, 10, new QTableWidgetItem(speedText));
+        
+        QString layerText = filament.layerHeight > 0 ? QString::number(filament.layerHeight) + "mm" : "";
+        m_resultsTable->setItem(row, 11, new QTableWidgetItem(layerText));
+        
+        m_resultsTable->setItem(row, 12, new QTableWidgetItem(filament.notes));
     }
     
     updateStatus();

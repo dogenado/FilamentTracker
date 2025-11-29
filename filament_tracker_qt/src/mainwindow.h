@@ -30,6 +30,11 @@
 #include <QHeaderView>
 #include <QScrollArea>
 #include <QSplitter>
+#include <QDialog>
+#include <QApplication>
+#include <QDateTime>
+#include <QFile>
+#include <QTextStream>
 
 #include "database.h"
 #include "addfilamentdialog.h"

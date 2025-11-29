@@ -2,15 +2,11 @@
 
 A desktop application for tracking 3D printing filament inventory, print settings, and costs.
 
-## What It Is
+## Overview
 
-The Filament Tracker helps you manage your filament collection with:
-- Filament inventory (brand, color, type, quantity)
-- Print settings tracking (temperature, speed, retraction)
-- Cost analysis and comparison
-- Search and organization tools
+Manage your filament collection with complete inventory tracking, print settings management, and cost analysis.
 
-## Two Interfaces Available
+## Two Interfaces
 
 ### Terminal App (Python)
 - Lightweight, runs anywhere Python 3.6+ is installed
@@ -19,17 +15,15 @@ The Filament Tracker helps you manage your filament collection with:
 
 ### GUI App (Qt)
 - Native desktop application with modern interface
-- View inventory, add filaments, search functionality
+- Full feature parity with terminal app
 - Cross-platform (Windows, macOS, Linux)
-- *Note: Some features still in development*
 
-Both interfaces share the same database file.
+Both interfaces share the same database file (`filaments.db`).
 
 ## Installation
 
 ### Terminal App
 ```bash
-# No installation needed - just run:
 python3 filament_tracker.py
 ```
 
@@ -67,26 +61,28 @@ cd filament_tracker_qt
 ./build/FilamentTrackerQt
 ```
 
-## Feature Comparison
+## Features
 
 | Feature | Terminal | GUI |
 |---------|----------|-----|
 | **Interface** | Text-based | Modern desktop |
-| **Add Filaments** | ✅ Full form | ✅ Basic form |
-| **Edit Filaments** | ✅ Full editing | 🔄 In development |
-| **Delete Filaments** | ✅ Yes | 🔄 In development |
+| **Add Filaments** | ✅ Full form | ✅ Tabbed dialog |
+| **Edit Filaments** | ✅ Full editing | ✅ Full editing |
+| **Delete Filaments** | ✅ Yes | ✅ Yes |
 | **Search** | ✅ Basic text | ✅ Advanced filters |
-| **Cost Analysis** | ✅ Text tables | 🔄 Charts (needs Qt Charts) |
-| **Print Settings** | ✅ Full management | 🔄 In development |
+| **Cost Analysis** | ✅ Text tables | ✅ Charts (optional) |
+| **Print Settings** | ✅ Full management | ✅ Full management |
 | **Dependencies** | Python only | Qt6 required |
-| **Performance** | Lightweight | Rich features |
 
-**Current Status**: Terminal app has full functionality, GUI provides core viewing and adding capabilities with editing features in development.
+## Database
+
+- **File**: `filaments.db` (SQLite)
+- **Location**: Current directory (or app data on some systems)
+- **Compatibility**: Fully compatible between terminal and GUI versions
+- **Backup**: Simply copy the `filaments.db` file
 
 ## License
 
 This project is released under [The Unlicense](https://unlicense.org/) - public domain dedication.
 
-- Free to use, modify, and distribute
-- No restrictions or requirements
-- See UNLICENSE file for details
+Free to use, modify, and distribute with no restrictions.

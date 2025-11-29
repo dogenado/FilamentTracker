@@ -5,6 +5,8 @@
 #include <QShortcut>
 #include <QTimer>
 #include <QDebug>
+#include <QSqlQuery>
+#include <QDialog>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -128,8 +130,8 @@ void MainWindow::createFilamentsTab()
     
     // Filaments table
     m_filamentsTable = new QTableWidget();
-    m_filamentsTable->setColumnCount(9);
-    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Actions"};
+    m_filamentsTable->setColumnCount(13);
+    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Nozzle", "Bed", "Speed", "Layer", "Actions"};
     m_filamentsTable->setHorizontalHeaderLabels(headers);
     
     // Configure table
@@ -141,14 +143,18 @@ void MainWindow::createFilamentsTab()
     
     // Set column widths
     m_filamentsTable->setColumnWidth(0, 50);   // ID
-    m_filamentsTable->setColumnWidth(1, 150);  // Brand
-    m_filamentsTable->setColumnWidth(2, 120);  // Color
-    m_filamentsTable->setColumnWidth(3, 80);   // Type
-    m_filamentsTable->setColumnWidth(4, 70);   // Spools
-    m_filamentsTable->setColumnWidth(5, 80);   // Weight
-    m_filamentsTable->setColumnWidth(6, 80);   // Cost
-    m_filamentsTable->setColumnWidth(7, 80);   // Cost/g
-    m_filamentsTable->setColumnWidth(8, 120);  // Actions
+    m_filamentsTable->setColumnWidth(1, 120);  // Brand
+    m_filamentsTable->setColumnWidth(2, 100);  // Color
+    m_filamentsTable->setColumnWidth(3, 70);   // Type
+    m_filamentsTable->setColumnWidth(4, 60);   // Spools
+    m_filamentsTable->setColumnWidth(5, 70);   // Weight
+    m_filamentsTable->setColumnWidth(6, 70);   // Cost
+    m_filamentsTable->setColumnWidth(7, 70);   // Cost/g
+    m_filamentsTable->setColumnWidth(8, 70);   // Nozzle
+    m_filamentsTable->setColumnWidth(9, 60);   // Bed
+    m_filamentsTable->setColumnWidth(10, 70);  // Speed
+    m_filamentsTable->setColumnWidth(11, 70);  // Layer
+    m_filamentsTable->setColumnWidth(12, 120); // Actions
     
     layout->addWidget(m_filamentsTable);
     
@@ -396,8 +402,8 @@ void MainWindow::createSearchTab()
     
     // Results table
     QTableWidget *resultsTable = new QTableWidget();
-    resultsTable->setColumnCount(8);
-    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g"};
+    resultsTable->setColumnCount(12);
+    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Nozzle", "Bed", "Speed", "Layer"};
     resultsTable->setHorizontalHeaderLabels(headers);
     resultsTable->horizontalHeader()->setStretchLastSection(true);
     resultsTable->verticalHeader()->setVisible(false);
@@ -585,6 +591,19 @@ void MainWindow::refreshDisplay()
         }
         m_filamentsTable->setItem(row, 7, new QTableWidgetItem(costPerGramText));
         
+        // Print settings columns
+        QString nozzleText = filament.nozzleTemp > 0 ? QString::number(filament.nozzleTemp) + "°C" : "";
+        m_filamentsTable->setItem(row, 8, new QTableWidgetItem(nozzleText));
+        
+        QString bedText = filament.bedTemp > 0 ? QString::number(filament.bedTemp) + "°C" : "";
+        m_filamentsTable->setItem(row, 9, new QTableWidgetItem(bedText));
+        
+        QString speedText = filament.printSpeed > 0 ? QString::number(filament.printSpeed) + "mm/s" : "";
+        m_filamentsTable->setItem(row, 10, new QTableWidgetItem(speedText));
+        
+        QString layerText = filament.layerHeight > 0 ? QString::number(filament.layerHeight) + "mm" : "";
+        m_filamentsTable->setItem(row, 11, new QTableWidgetItem(layerText));
+        
         // Actions column with edit/delete buttons
         QWidget *actionsWidget = new QWidget();
         QHBoxLayout *actionsLayout = new QHBoxLayout(actionsWidget);
@@ -593,7 +612,14 @@ void MainWindow::refreshDisplay()
         QPushButton *editButton = new QPushButton("✏️");
         editButton->setMaximumSize(30, 25);
         connect(editButton, &QPushButton::clicked, [this, filament]() {
-            // TODO: Implement edit functionality
+            // Get the row for this filament and select it
+            for (int i = 0; i < m_filaments.size(); ++i) {
+                if (m_filaments[i].id == filament.id) {
+                    m_filamentsTable->selectRow(i);
+                    break;
+                }
+            }
+            onEditFilament();
         });
         
         QPushButton *deleteButton = new QPushButton("🗑️");
@@ -606,7 +632,7 @@ void MainWindow::refreshDisplay()
         actionsLayout->addWidget(deleteButton);
         actionsLayout->addStretch();
         
-        m_filamentsTable->setCellWidget(row, 8, actionsWidget);
+        m_filamentsTable->setCellWidget(row, 12, actionsWidget);
     }
     
     // Update count label
@@ -691,56 +717,36 @@ void MainWindow::updateActionStates()
 
 void MainWindow::onAddFilament()
 {
-    // Validate input
-    if (m_brandLineEdit->text().trimmed().isEmpty()) {
-        showError("Brand is required");
-        m_brandLineEdit->setFocus();
-        return;
+    AddFilamentDialog *addDialog = new AddFilamentDialog(m_database, this);
+    
+    addDialog->setWindowTitle("Add Filament");
+    Database::Filament emptyFilament;
+    emptyFilament.id = 0; // New filament
+    addDialog->setFilament(emptyFilament); // Clear form for new filament
+    
+    if (addDialog->exec() == QDialog::Accepted) {
+        Database::Filament filament = addDialog->getFilament();
+        
+        if (m_database->addFilament(filament)) {
+            // Add print settings if any are specified
+            if (filament.nozzleTemp > 0 || filament.bedTemp > 0 || filament.printSpeed > 0 ||
+                filament.layerHeight > 0.0 || filament.infillPercentage > 0 || 
+                filament.extrusionMultiplier != 1.0 || filament.scalingX != 1.0 || 
+                filament.scalingY != 1.0 || filament.scalingZ != 1.0 || 
+                filament.retractionDistance > 0.0 || filament.retractionSpeed > 0 ||
+                !filament.settingsNotes.isEmpty()) {
+                
+                m_database->addPrintSettings(filament.id, filament);
+            }
+            
+            showInfo("Filament added successfully!");
+            loadFilaments(); // Refresh data
+        } else {
+            showError("Failed to add filament");
+        }
     }
     
-    if (m_colorLineEdit->text().trimmed().isEmpty()) {
-        showError("Color is required");
-        m_colorLineEdit->setFocus();
-        return;
-    }
-    
-    if (m_typeComboBox->currentText().isEmpty()) {
-        showError("Filament type is required");
-        m_typeComboBox->setFocus();
-        return;
-    }
-    
-    Database::Filament filament;
-    filament.brand = m_brandLineEdit->text().trimmed();
-    filament.color = m_colorLineEdit->text().trimmed();
-    filament.filamentType = m_typeComboBox->currentText();
-    filament.spoolCount = m_spoolCountSpinBox->value();
-    filament.spoolWeight = m_weightSpinBox->value();
-    filament.spoolCost = m_costSpinBox->value();
-    filament.currency = m_currencyComboBox->currentText();
-    filament.notes = m_notesTextEdit->toPlainText().trimmed();
-    
-    // Set print settings to defaults
-    filament.nozzleTemp = 0;
-    filament.bedTemp = 0;
-    filament.printSpeed = 0;
-    filament.layerHeight = 0.0;
-    filament.infillPercentage = 0;
-    filament.extrusionMultiplier = 1.0;
-    filament.scalingX = 1.0;
-    filament.scalingY = 1.0;
-    filament.scalingZ = 1.0;
-    filament.retractionDistance = 0.0;
-    filament.retractionSpeed = 0;
-    filament.settingsNotes = "";
-    
-    if (m_database->addFilament(filament)) {
-        showInfo("Filament added successfully!");
-        clearAddForm();
-        loadFilaments(); // Refresh data
-    } else {
-        showError("Failed to add filament");
-    }
+    delete addDialog;
 }
 
 void MainWindow::clearAddForm()
@@ -763,8 +769,28 @@ void MainWindow::onEditFilament()
         return;
     }
     
-    // TODO: Implement edit dialog
-    showInfo("Edit functionality coming soon!");
+    AddFilamentDialog *editDialog = new AddFilamentDialog(m_database, this);
+    
+    const Database::Filament &filament = m_filaments[currentRow];
+    editDialog->setWindowTitle("Edit Filament");
+    editDialog->setFilament(filament);
+    
+    if (editDialog->exec() == QDialog::Accepted) {
+        Database::Filament updatedFilament = editDialog->getFilament();
+        updatedFilament.id = filament.id; // Keep the original ID
+        
+        if (m_database->updateFilament(updatedFilament)) {
+            // Update print settings if any are specified
+            m_database->updatePrintSettings(filament.id, updatedFilament);
+            
+            showInfo("Filament updated successfully!");
+            loadFilaments(); // Refresh data
+        } else {
+            showError("Failed to update filament");
+        }
+    }
+    
+    delete editDialog;
 }
 
 void MainWindow::onDeleteFilament()
