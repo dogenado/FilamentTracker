@@ -14,6 +14,9 @@
 #include <QHBoxLayout>
 #include <QDialogButtonBox>
 #include <QLabel>
+#include <QColorDialog>
+#include <QToolButton>
+#include <QColor>
 
 #include "database.h"
 
@@ -32,15 +35,20 @@ private slots:
     void onAccepted();
     void onRejected();
     void validateInput();
+    void onColorPickerClicked();
 
 private:
     void setupUI();
     void clearForm();
     bool validateForm();
+    void updateColorPreview(const QColor &color);
+    QColor getCurrentColor() const;
 
     // Form fields
     QLineEdit *m_brandLineEdit;
     QLineEdit *m_colorLineEdit;
+    QToolButton *m_colorPickerButton;
+    QLabel *m_colorPreviewLabel;
     QComboBox *m_typeComboBox;
     QSpinBox *m_spoolCountSpinBox;
     QDoubleSpinBox *m_weightSpinBox;

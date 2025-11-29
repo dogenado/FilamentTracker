@@ -7,6 +7,8 @@ AddFilamentDialog::AddFilamentDialog(Database *database, QWidget *parent)
     : QDialog(parent)
     , m_brandLineEdit(nullptr)
     , m_colorLineEdit(nullptr)
+    , m_colorPickerButton(nullptr)
+    , m_colorPreviewLabel(nullptr)
     , m_typeComboBox(nullptr)
     , m_spoolCountSpinBox(nullptr)
     , m_weightSpinBox(nullptr)
@@ -57,9 +59,31 @@ void AddFilamentDialog::setupUI()
     m_brandLineEdit->setPlaceholderText("e.g., Prusa, eSUN, Hatchbox");
     basicLayout->addRow("Brand *:", m_brandLineEdit);
     
+    // Color input with picker
+    QWidget *colorWidget = new QWidget();
+    QHBoxLayout *colorLayout = new QHBoxLayout(colorWidget);
+    colorLayout->setContentsMargins(0, 0, 0, 0);
+    
     m_colorLineEdit = new QLineEdit();
     m_colorLineEdit->setPlaceholderText("e.g., Galaxy Black, White, Clear");
-    basicLayout->addRow("Color *:", m_colorLineEdit);
+    m_colorLineEdit->setStyleSheet("QLineEdit { padding: 5px; }");
+    
+    m_colorPickerButton = new QToolButton();
+    m_colorPickerButton->setText("🎨");
+    m_colorPickerButton->setToolTip("Choose color");
+    m_colorPickerButton->setStyleSheet("QToolButton { padding: 5px; font-size: 16px; }");
+    
+    m_colorPreviewLabel = new QLabel();
+    m_colorPreviewLabel->setFixedSize(30, 30);
+    m_colorPreviewLabel->setStyleSheet("QLabel { border: 1px solid #ccc; border-radius: 3px; }");
+    m_colorPreviewLabel->setAutoFillBackground(true);
+    updateColorPreview(QColor(128, 128, 128)); // Default gray
+    
+    colorLayout->addWidget(m_colorLineEdit, 1);
+    colorLayout->addWidget(m_colorPreviewLabel);
+    colorLayout->addWidget(m_colorPickerButton);
+    
+    basicLayout->addRow("Color *:", colorWidget);
     
     m_typeComboBox = new QComboBox();
     m_typeComboBox->addItems({"PLA", "ABS", "PETG", "TPU", "Nylon", "Wood", "Metal", "Carbon Fiber", "Other"});
@@ -247,6 +271,7 @@ void AddFilamentDialog::setupUI()
     connect(m_addButton, &QPushButton::clicked, this, &AddFilamentDialog::onAccepted);
     connect(m_clearButton, &QPushButton::clicked, this, &AddFilamentDialog::clearForm);
     connect(m_cancelButton, &QPushButton::clicked, this, &AddFilamentDialog::onRejected);
+    connect(m_colorPickerButton, &QPushButton::clicked, this, &AddFilamentDialog::onColorPickerClicked);
     
     // Validate input as user types
     connect(m_brandLineEdit, &QLineEdit::textChanged, this, &AddFilamentDialog::validateInput);
@@ -264,6 +289,7 @@ void AddFilamentDialog::setFilament(const Database::Filament &filament)
     // Populate form fields
     m_brandLineEdit->setText(filament.brand);
     m_colorLineEdit->setText(filament.color);
+    updateColorPreview(getCurrentColor());
     m_typeComboBox->setCurrentText(filament.filamentType);
     m_spoolCountSpinBox->setValue(filament.spoolCount);
     m_weightSpinBox->setValue(filament.spoolWeight);
@@ -359,6 +385,7 @@ void AddFilamentDialog::clearForm()
 {
     m_brandLineEdit->clear();
     m_colorLineEdit->clear();
+    updateColorPreview(QColor(128, 128, 128)); // Reset to default gray
     m_typeComboBox->setCurrentIndex(0);
     m_spoolCountSpinBox->setValue(1);
     m_weightSpinBox->setValue(0.0);
@@ -379,4 +406,56 @@ void AddFilamentDialog::clearForm()
     m_retractionDistanceSpinBox->setValue(0.0);
     m_retractionSpeedSpinBox->setValue(0);
     m_settingsNotesTextEdit->clear();
+}
+
+void AddFilamentDialog::onColorPickerClicked()
+{
+    QColor currentColor = getCurrentColor();
+    QColor color = QColorDialog::getColor(currentColor, this, "Choose Filament Color", QColorDialog::ShowAlphaChannel);
+    
+    if (color.isValid()) {
+        updateColorPreview(color);
+        // If the text field is empty or contains a generic color name, update it with hex
+        if (m_colorLineEdit->text().isEmpty() || 
+            m_colorLineEdit->text().toLower() == "white" ||
+            m_colorLineEdit->text().toLower() == "black" ||
+            m_colorLineEdit->text().toLower() == "clear" ||
+            m_colorLineEdit->text().toLower() == "transparent") {
+            m_colorLineEdit->setText(color.name());
+        }
+    }
+}
+
+void AddFilamentDialog::updateColorPreview(const QColor &color)
+{
+    QString style = QString("QLabel { border: 1px solid #ccc; border-radius: 3px; background-color: %1; }")
+                     .arg(color.name());
+    m_colorPreviewLabel->setStyleSheet(style);
+}
+
+QColor AddFilamentDialog::getCurrentColor() const
+{
+    QString colorText = m_colorLineEdit->text().trimmed();
+    
+    // Try to parse as hex color first
+    QColor color(colorText);
+    if (color.isValid()) {
+        return color;
+    }
+    
+    // Try some common color names
+    if (colorText.toLower() == "black") return QColor(0, 0, 0);
+    if (colorText.toLower() == "white") return QColor(255, 255, 255);
+    if (colorText.toLower() == "red") return QColor(255, 0, 0);
+    if (colorText.toLower() == "green") return QColor(0, 255, 0);
+    if (colorText.toLower() == "blue") return QColor(0, 0, 255);
+    if (colorText.toLower() == "yellow") return QColor(255, 255, 0);
+    if (colorText.toLower() == "orange") return QColor(255, 165, 0);
+    if (colorText.toLower() == "purple") return QColor(128, 0, 128);
+    if (colorText.toLower() == "pink") return QColor(255, 192, 203);
+    if (colorText.toLower() == "gray" || colorText.toLower() == "grey") return QColor(128, 128, 128);
+    if (colorText.toLower() == "clear" || colorText.toLower() == "transparent") return QColor(0, 0, 0, 0);
+    
+    // Default to gray if no valid color found
+    return QColor(128, 128, 128);
 }

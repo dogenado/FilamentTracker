@@ -104,6 +104,10 @@ private:
     void showError(const QString &message);
     void showInfo(const QString &message);
     
+    // Color utilities
+    QColor parseColor(const QString &colorText) const;
+    QWidget *createColorSwatch(const QColor &color, const QString &tooltip = "") const;
+    
     // UI Components
     QTabWidget *m_tabWidget;
     

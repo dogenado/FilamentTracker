@@ -500,11 +500,20 @@ void MainWindow::setupStatusBar()
 {
     QStatusBar *statusBar = this->statusBar();
     
+    // Add permanent widgets on the left
     QLabel *databaseLabel = new QLabel("Database: filaments.db");
-    statusBar->addWidget(databaseLabel);
+    databaseLabel->setStyleSheet("color: #666; font-size: 11px;");
+    statusBar->addPermanentWidget(databaseLabel);
     
+    // Add spacer
+    QWidget *spacer = new QWidget();
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    statusBar->addWidget(spacer);
+    
+    // Add connection status on the right
     QLabel *connectionLabel = new QLabel("🟢 Connected");
-    statusBar->addWidget(connectionLabel);
+    connectionLabel->setStyleSheet("color: #4CAF50; font-size: 11px;");
+    statusBar->addPermanentWidget(connectionLabel);
     
     statusBar->showMessage("Ready");
 }
@@ -575,7 +584,24 @@ void MainWindow::refreshDisplay()
         
         m_filamentsTable->setItem(row, 0, new QTableWidgetItem(QString::number(filament.id)));
         m_filamentsTable->setItem(row, 1, new QTableWidgetItem(filament.brand));
-        m_filamentsTable->setItem(row, 2, new QTableWidgetItem(filament.color));
+        
+        // Color column with swatch
+        QWidget *colorWidget = new QWidget();
+        QHBoxLayout *colorLayout = new QHBoxLayout(colorWidget);
+        colorLayout->setContentsMargins(5, 2, 5, 2);
+        colorLayout->setSpacing(5);
+        
+        QColor color = parseColor(filament.color);
+        QWidget *swatch = createColorSwatch(color, filament.color);
+        colorLayout->addWidget(swatch);
+        
+        QLabel *colorLabel = new QLabel(filament.color);
+        colorLabel->setStyleSheet("QLabel { color: #333; }");
+        colorLayout->addWidget(colorLabel);
+        colorLayout->addStretch();
+        
+        m_filamentsTable->setCellWidget(row, 2, colorWidget);
+        
         m_filamentsTable->setItem(row, 3, new QTableWidgetItem(filament.filamentType));
         m_filamentsTable->setItem(row, 4, new QTableWidgetItem(QString::number(filament.spoolCount)));
         
@@ -964,4 +990,44 @@ void MainWindow::showInfo(const QString &message)
 {
     QMessageBox::information(this, "Information", message);
     statusBar()->showMessage(message, 3000);
+}
+
+QColor MainWindow::parseColor(const QString &colorText) const
+{
+    QString trimmed = colorText.trimmed();
+    
+    // Try to parse as hex color first
+    QColor color(trimmed);
+    if (color.isValid()) {
+        return color;
+    }
+    
+    // Try some common color names
+    if (trimmed.toLower() == "black") return QColor(0, 0, 0);
+    if (trimmed.toLower() == "white") return QColor(255, 255, 255);
+    if (trimmed.toLower() == "red") return QColor(255, 0, 0);
+    if (trimmed.toLower() == "green") return QColor(0, 255, 0);
+    if (trimmed.toLower() == "blue") return QColor(0, 0, 255);
+    if (trimmed.toLower() == "yellow") return QColor(255, 255, 0);
+    if (trimmed.toLower() == "orange") return QColor(255, 165, 0);
+    if (trimmed.toLower() == "purple") return QColor(128, 0, 128);
+    if (trimmed.toLower() == "pink") return QColor(255, 192, 203);
+    if (trimmed.toLower() == "gray" || trimmed.toLower() == "grey") return QColor(128, 128, 128);
+    if (trimmed.toLower() == "brown") return QColor(165, 42, 42);
+    if (trimmed.toLower() == "silver") return QColor(192, 192, 192);
+    if (trimmed.toLower() == "gold") return QColor(255, 215, 0);
+    if (trimmed.toLower() == "clear" || trimmed.toLower() == "transparent") return QColor(200, 200, 200, 100);
+    
+    // Default to light gray if no valid color found
+    return QColor(220, 220, 220);
+}
+
+QWidget *MainWindow::createColorSwatch(const QColor &color, const QString &tooltip) const
+{
+    QWidget *swatch = new QWidget();
+    swatch->setFixedSize(20, 20);
+    swatch->setStyleSheet(QString("QWidget { background-color: %1; border: 1px solid #ccc; border-radius: 2px; }")
+                         .arg(color.name()));
+    swatch->setToolTip(tooltip.isEmpty() ? color.name() : tooltip);
+    return swatch;
 }
