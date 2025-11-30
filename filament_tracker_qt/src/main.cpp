@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
     
     // Set application information
     app.setApplicationName("Filament Tracker");
-    app.setApplicationVersion("3.0.7");
+    app.setApplicationVersion("3.0.9");
     app.setOrganizationName("Filament Tracker Contributors");
     app.setOrganizationDomain("filamenttracker.org");
     

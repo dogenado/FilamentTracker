@@ -4,7 +4,7 @@
 A terminal-based application for tracking filament inventory and print settings.
 """
 
-__version__ = "3.0.7"
+__version__ = "3.0.9"
 __author__ = "Filament Tracker Contributors"
 
 import sqlite3

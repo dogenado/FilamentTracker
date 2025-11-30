@@ -2,6 +2,29 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.9] - 2025-11-28
+
+### Removed
+- **Redundant Menu Options**: Removed unused Search and Inventory Summary buttons
+  - Eliminated Search action from View menu and toolbar
+  - Removed Inventory Summary action from View menu and toolbar
+  - Cleaned up unused member variables and signal connections
+  - Streamlined interface to focus on essential functionality
+
+### Enhanced
+- **Cleaner User Interface**: Simplified menu and toolbar structure
+  - Reduced visual clutter by removing duplicate functionality
+  - Maintained essential actions: Add, Edit, Delete, Refresh, Cost Analysis
+  - Improved focus on tab-based navigation for specific features
+  - More intuitive workflow with fewer redundant options
+
+### Technical
+- **Code Cleanup**: Removed unused QAction members and related code
+  - Eliminated m_searchAction and m_inventoryAction from header
+  - Removed signal connections and UI update logic
+  - Cleaned up constructor initialization list
+  - Simplified updateUI method
+
 ## [3.0.8] - 2025-11-28
 
 ### Fixed

@@ -151,11 +151,9 @@ private:
     QAction *m_editAction;
     QAction *m_deleteAction;
     QAction *m_refreshAction;
-    QAction *m_searchAction;
 #ifdef HAVE_CHARTS
     QAction *m_costAnalysisAction;
 #endif
-    QAction *m_inventoryAction;
     QAction *m_exportAction;
     QAction *m_importAction;
     QAction *m_aboutAction;

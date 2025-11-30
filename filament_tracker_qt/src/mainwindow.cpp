@@ -43,11 +43,9 @@ MainWindow::MainWindow(QWidget *parent)
     , m_editAction(nullptr)
     , m_deleteAction(nullptr)
     , m_refreshAction(nullptr)
-    , m_searchAction(nullptr)
 #ifdef HAVE_CHARTS
     , m_costAnalysisAction(nullptr)
 #endif
-    , m_inventoryAction(nullptr)
     , m_exportAction(nullptr)
     , m_importAction(nullptr)
     , m_aboutAction(nullptr)
@@ -425,17 +423,10 @@ void MainWindow::setupMenuBar()
     // View menu
     QMenu *viewMenu = menuBar->addMenu("&View");
     
-    m_searchAction = new QAction("&Search", this);
-    m_searchAction->setShortcut(QKeySequence::Find);
-    viewMenu->addAction(m_searchAction);
-    
 #ifdef HAVE_CHARTS
     m_costAnalysisAction = new QAction("&Cost Analysis", this);
     viewMenu->addAction(m_costAnalysisAction);
 #endif
-    
-    m_inventoryAction = new QAction("&Inventory Summary", this);
-    viewMenu->addAction(m_inventoryAction);
     
     // Help menu
     QMenu *helpMenu = menuBar->addMenu("&Help");
@@ -454,11 +445,9 @@ void MainWindow::setupToolBar()
     toolBar->addAction(m_deleteAction);
     toolBar->addSeparator();
     toolBar->addAction(m_refreshAction);
-    toolBar->addAction(m_searchAction);
 #ifdef HAVE_CHARTS
     toolBar->addAction(m_costAnalysisAction);
 #endif
-    toolBar->addAction(m_inventoryAction);
 }
 
 void MainWindow::setupStatusBar()
@@ -500,11 +489,9 @@ void MainWindow::setupConnections()
     connect(m_editAction, &QAction::triggered, this, &MainWindow::onEditFilament);
     connect(m_deleteAction, &QAction::triggered, this, [this]() { onDeleteFilament(); });
     connect(m_refreshAction, &QAction::triggered, this, &MainWindow::onRefreshData);
-    connect(m_searchAction, &QAction::triggered, this, &MainWindow::onSearchFilaments);
 #ifdef HAVE_CHARTS
     connect(m_costAnalysisAction, &QAction::triggered, this, &MainWindow::onCostAnalysis);
 #endif
-    connect(m_inventoryAction, &QAction::triggered, this, &MainWindow::onInventorySummary);
     connect(m_exportAction, &QAction::triggered, this, &MainWindow::onExportData);
     connect(m_importAction, &QAction::triggered, this, &MainWindow::onImportData);
     connect(m_aboutAction, &QAction::triggered, this, &MainWindow::onAbout);
@@ -717,11 +704,9 @@ void MainWindow::updateActionStates()
     
     m_editAction->setEnabled(hasSelection);
     m_deleteAction->setEnabled(hasSelection);
-    m_searchAction->setEnabled(hasData);
 #ifdef HAVE_CHARTS
     m_costAnalysisAction->setEnabled(hasData);
 #endif
-    m_inventoryAction->setEnabled(hasData);
 }
 
 void MainWindow::onAddFilament()
@@ -927,7 +912,7 @@ void MainWindow::onAbout()
     QMessageBox::about(this, "About Filament Tracker",
         "<h3>🧵 Filament Tracker</h3>"
         "<p>A native desktop application for managing 3D printing filament inventory.</p>"
-        "<p><b>Version:</b> 3.0.7</p>"
+        "<p><b>Version:</b> 3.0.9</p>"
         "<p><b>License:</b> Unlicense (Public Domain)</p>"
         "<p><b>Features:</b></p>"
         "<ul>"
