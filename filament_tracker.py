@@ -12,6 +12,139 @@ import json
 from datetime import datetime
 from typing import Dict, List, Optional, Union
 import os
+import re
+import sys
+
+class ColorUtils:
+    """Utility class for handling colors in terminal and hex formats."""
+    
+    # ANSI color codes for terminal
+    ANSI_COLORS = {
+        'black': '\033[30m',
+        'red': '\033[31m',
+        'green': '\033[32m',
+        'yellow': '\033[33m',
+        'blue': '\033[34m',
+        'magenta': '\033[35m',
+        'cyan': '\033[36m',
+        'white': '\033[37m',
+        'bright_black': '\033[90m',
+        'bright_red': '\033[91m',
+        'bright_green': '\033[92m',
+        'bright_yellow': '\033[93m',
+        'bright_blue': '\033[94m',
+        'bright_magenta': '\033[95m',
+        'bright_cyan': '\033[96m',
+        'bright_white': '\033[97m',
+        'reset': '\033[0m'
+    }
+    
+    @staticmethod
+    def hex_to_ansi(hex_color: str) -> str:
+        """Convert hex color to closest ANSI color code."""
+        if not hex_color or not hex_color.startswith('#'):
+            return ColorUtils.ANSI_COLORS['reset']
+        
+        # Remove # if present
+        hex_color = hex_color.lstrip('#')
+        
+        if len(hex_color) != 6:
+            return ColorUtils.ANSI_COLORS['reset']
+        
+        try:
+            # Convert hex to RGB
+            r = int(hex_color[0:2], 16)
+            g = int(hex_color[2:4], 16)
+            b = int(hex_color[4:6], 16)
+            
+            # Find closest ANSI color
+            return ColorUtils._rgb_to_ansi(r, g, b)
+        except ValueError:
+            return ColorUtils.ANSI_COLORS['reset']
+    
+    @staticmethod
+    def _rgb_to_ansi(r: int, g: int, b: int) -> str:
+        """Convert RGB values to closest ANSI color."""
+        # Simple color matching - you can make this more sophisticated
+        if r < 50 and g < 50 and b < 50:
+            return ColorUtils.ANSI_COLORS['black']
+        elif r > 200 and g < 100 and b < 100:
+            return ColorUtils.ANSI_COLORS['red']
+        elif r < 100 and g > 200 and b < 100:
+            return ColorUtils.ANSI_COLORS['green']
+        elif r > 200 and g > 200 and b < 100:
+            return ColorUtils.ANSI_COLORS['yellow']
+        elif r < 100 and g < 100 and b > 200:
+            return ColorUtils.ANSI_COLORS['blue']
+        elif r > 200 and g < 100 and b > 200:
+            return ColorUtils.ANSI_COLORS['magenta']
+        elif r < 100 and g > 200 and b > 200:
+            return ColorUtils.ANSI_COLORS['cyan']
+        elif r > 200 and g > 200 and b > 200:
+            return ColorUtils.ANSI_COLORS['white']
+        elif r > 150 and g < 100 and b < 100:
+            return ColorUtils.ANSI_COLORS['bright_red']
+        elif r < 100 and g > 150 and b < 100:
+            return ColorUtils.ANSI_COLORS['bright_green']
+        elif r > 150 and g > 150 and b < 100:
+            return ColorUtils.ANSI_COLORS['bright_yellow']
+        elif r < 100 and g < 100 and b > 150:
+            return ColorUtils.ANSI_COLORS['bright_blue']
+        else:
+            return ColorUtils.ANSI_COLORS['reset']
+    
+    @staticmethod
+    def colorize_text(text: str, hex_color: str) -> str:
+        """Apply color to text using hex color."""
+        if not hex_color or not sys.stdout.isatty():
+            return text
+        
+        ansi_color = ColorUtils.hex_to_ansi(hex_color)
+        return f"{ansi_color}{text}{ColorUtils.ANSI_COLORS['reset']}"
+    
+    @staticmethod
+    def is_valid_hex(hex_color: str) -> bool:
+        """Check if string is a valid hex color."""
+        if not hex_color:
+            return False
+        hex_color = hex_color.lstrip('#')
+        return bool(re.match(r'^[0-9A-Fa-f]{6}$', hex_color))
+    
+    @staticmethod
+    def guess_color_from_name(color_name: str) -> str:
+        """Guess hex color from descriptive color name."""
+        if not color_name:
+            return "#808080"  # Default gray
+        
+        lower_name = color_name.lower()
+        
+        # Color name patterns
+        if any(word in lower_name for word in ['red', 'blood', 'crimson', 'ruby', 'fire']):
+            return "#8B0000"  # Dark red
+        elif any(word in lower_name for word in ['orange', 'ambrosia', 'sunset', 'gold']):
+            return "#FF8C00"  # Dark orange
+        elif any(word in lower_name for word in ['yellow', 'sun', 'lemon']):
+            return "#FFD700"  # Gold
+        elif any(word in lower_name for word in ['green', 'forest', 'emerald', 'lime']):
+            return "#228B22"  # Forest green
+        elif any(word in lower_name for word in ['blue', 'ocean', 'sky', 'navy']):
+            return "#4682B4"  # Steel blue
+        elif any(word in lower_name for word in ['purple', 'violet', 'lavender', 'amethyst']):
+            return "#9370DB"  # Medium purple
+        elif any(word in lower_name for word in ['pink', 'rose', 'magenta', 'fuchsia']):
+            return "#FFB6C1"  # Light pink
+        elif any(word in lower_name for word in ['black', 'dark', 'midnight', 'shadow']):
+            return "#323232"  # Dark gray
+        elif any(word in lower_name for word in ['white', 'snow', 'ivory', 'pearl']):
+            return "#F5F5F5"  # Off-white
+        elif any(word in lower_name for word in ['gray', 'grey', 'silver', 'stone']):
+            return "#808080"  # Gray
+        elif any(word in lower_name for word in ['brown', 'coffee', 'chocolate', 'bronze']):
+            return "#8B4513"  # Saddle brown
+        elif any(word in lower_name for word in ['clear', 'transparent', 'crystal']):
+            return "#C0C0C0"  # Silver (for clear)
+        else:
+            return "#808080"  # Default gray
 
 class FilamentTracker:
     def __init__(self, db_path: str = "filaments.db"):
@@ -51,6 +184,9 @@ class FilamentTracker:
         if 'currency' not in columns:
             cursor.execute("ALTER TABLE filaments ADD COLUMN currency TEXT DEFAULT 'USD'")
         
+        if 'color_hex' not in columns:
+            cursor.execute("ALTER TABLE filaments ADD COLUMN color_hex TEXT")
+        
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS print_settings (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,19 +214,25 @@ class FilamentTracker:
     def add_filament(self, brand: str, color: str, filament_type: str, 
                     spool_count: int = 1, spool_weight: Union[float, None] = None, 
                     spool_cost: Union[float, None] = None, currency: str = "USD", 
-                    notes: str = "") -> Optional[int]:
+                    notes: str = "", color_hex: Union[str, None] = None) -> Optional[int]:
         """Add a new filament to the database."""
         if not brand or not color or not filament_type:
             print("❌ Brand, color, and filament type are required!")
             return None
+        
+        # Determine hex color
+        if color_hex and ColorUtils.is_valid_hex(color_hex):
+            hex_color = color_hex
+        else:
+            hex_color = ColorUtils.guess_color_from_name(color)
             
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
         
         cursor.execute('''
-            INSERT INTO filaments (brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes))
+            INSERT INTO filaments (brand, color, color_hex, filament_type, spool_count, spool_weight, spool_cost, currency, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (brand, color, hex_color, filament_type, spool_count, spool_weight, spool_cost, currency, notes))
         
         filament_id = cursor.lastrowid
         conn.commit()
@@ -147,7 +289,7 @@ class FilamentTracker:
         cursor = conn.cursor()
         
         cursor.execute('''
-            SELECT f.id, f.brand, f.color, f.filament_type, f.spool_count, 
+            SELECT f.id, f.brand, f.color, f.color_hex, f.filament_type, f.spool_count, 
                    f.spool_weight, f.spool_cost, f.currency, f.notes, f.created_date,
                    ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
                    ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
@@ -174,7 +316,7 @@ class FilamentTracker:
         
         search_pattern = f"%{search_term}%"
         cursor.execute('''
-            SELECT f.id, f.brand, f.color, f.filament_type, f.spool_count,
+            SELECT f.id, f.brand, f.color, f.color_hex, f.filament_type, f.spool_count,
                    f.spool_weight, f.spool_cost, f.currency, f.notes, f.created_date,
                    ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
                    ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
@@ -381,6 +523,17 @@ class FilamentCLI:
         print("\n📝 FILAMENT INFORMATION:")
         brand = input("Brand: ").strip()
         color = input("Color: ").strip()
+        
+        # Ask for hex color optionally
+        hex_color = None
+        if color:
+            hex_input = input("Hex color (optional, e.g., #FF5733): ").strip()
+            if hex_input and ColorUtils.is_valid_hex(hex_input):
+                hex_color = hex_input
+                print(f"✅ Will use hex color: {hex_color}")
+            elif hex_input:
+                print("⚠️  Invalid hex format, will guess color from name")
+        
         filament_type = input("Filament type (PLA, ABS, PETG, etc.): ").strip()
         
         while True:
@@ -414,7 +567,7 @@ class FilamentCLI:
         
         notes = input("Notes (optional): ").strip()
         
-        return brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes
+        return brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes, hex_color
     
     def get_print_settings_input(self) -> dict:
         """Get print settings from user."""
@@ -485,7 +638,13 @@ class FilamentCLI:
     def display_filament(self, filament: Dict):
         """Display a single filament with its settings."""
         print(f"\n🆔 ID: {filament['id']}")
-        print(f"🏷️  {filament['brand']} - {filament['color']} ({filament['filament_type']})")
+        
+        # Display color with colorization if available
+        color_display = filament['color']
+        if filament.get('color_hex'):
+            color_display = ColorUtils.colorize_text(filament['color'], filament['color_hex'])
+        
+        print(f"🏷️  {filament['brand']} - {color_display} ({filament['filament_type']})")
         print(f"📦 Spools: {filament['spool_count']}")
         print(f"📅 Added: {filament['created_date']}")
         
@@ -686,9 +845,10 @@ class FilamentCLI:
             elif choice == '1':
                 # Add new filament
                 try:
-                    brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes = self.get_filament_input()
+                    filament_data = self.get_filament_input()
+                    brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes, hex_color = filament_data
                     filament_id = self.tracker.add_filament(
-                        brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes
+                        brand, color, filament_type, spool_count, spool_weight, spool_cost, currency, notes, hex_color
                     )
                     
                     # Ask if user wants to add print settings

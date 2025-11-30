@@ -2,6 +2,51 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.4] - 2025-11-28
+
+### Added
+- **Python App Color Support**: Full color functionality in terminal application
+  - Optional hex color input when adding filaments (e.g., #FF5733)
+  - Smart color guessing from descriptive names (e.g., "Bloody Murder" → dark red)
+  - Terminal color display using ANSI color codes
+  - Complete ColorUtils class for color management
+
+- **Database Compatibility**: Python app now fully compatible with Qt GUI database
+  - Added support for new `color_hex` database field
+  - Automatic database migration for existing installations
+  - Backward compatibility with existing filament data
+  - Seamless data sharing between terminal and GUI applications
+
+### Enhanced
+- **Color Recognition System**: Intelligent color name parsing
+  - Recognizes 15+ color keyword patterns in descriptive names
+  - Supports colors like "Bloody Murder", "Forest Green", "Ocean Blue"
+  - Hex-to-ANSI conversion for terminal color display
+  - Fallback to gray for unrecognized color names
+
+- **User Experience**: Improved terminal interface with visual feedback
+  - Color validation for hex input with error handling
+  - Visual confirmation when hex colors are applied
+  - Colored filament listings in search and display functions
+  - Optional color input - doesn't break existing workflow
+
+### Technical
+- **ColorUtils Class**: Comprehensive color management system
+  - Hex color validation and formatting
+  - RGB to ANSI color conversion for terminal display
+  - Smart color guessing from descriptive names
+  - Terminal compatibility detection
+
+- **Database Integration**: Enhanced database methods
+  - Updated all CRUD operations to handle colorHex field
+  - Modified search and listing functions for color support
+  - Maintained full backward compatibility
+
+### Files
+- `filament_tracker.py`: Enhanced with color functionality
+- `test_colors.py`: Comprehensive test suite for color features
+- `demo_colors.py`: Demonstration script and usage guide
+
 ## [3.0.3] - 2025-11-28
 
 ### Fixed
