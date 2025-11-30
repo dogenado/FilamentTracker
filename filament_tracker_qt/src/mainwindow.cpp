@@ -99,7 +99,6 @@ void MainWindow::setupUI()
     createCostAnalysisTab();
 #endif
     createInventoryTab();
-    createSearchTab();
 }
 
 void MainWindow::createFilamentsTab()
@@ -378,41 +377,7 @@ void MainWindow::createInventoryTab()
     m_tabWidget->addTab(tab, "📊 Inventory");
 }
 
-void MainWindow::createSearchTab()
-{
-    QWidget *tab = new QWidget();
-    QVBoxLayout *layout = new QVBoxLayout(tab);
-    
-    // Search section
-    QGroupBox *searchGroup = new QGroupBox("🔍 Search Filaments");
-    QHBoxLayout *searchLayout = new QHBoxLayout(searchGroup);
-    
-    searchLayout->addWidget(new QLabel("Search:"));
-    QLineEdit *searchLineEdit = new QLineEdit();
-    searchLineEdit->setPlaceholderText("Enter search term...");
-    searchLayout->addWidget(searchLineEdit);
-    
-    QPushButton *searchButton = new QPushButton("Search");
-    searchLayout->addWidget(searchButton);
-    
-    QPushButton *clearButton = new QPushButton("Clear");
-    searchLayout->addWidget(clearButton);
-    
-    layout->addWidget(searchGroup);
-    
-    // Results table
-    QTableWidget *resultsTable = new QTableWidget();
-    resultsTable->setColumnCount(12);
-    QStringList headers = {"ID", "Brand", "Color", "Type", "Spools", "Weight", "Cost", "Cost/g", "Nozzle", "Bed", "Speed", "Layer"};
-    resultsTable->setHorizontalHeaderLabels(headers);
-    resultsTable->horizontalHeader()->setStretchLastSection(true);
-    resultsTable->verticalHeader()->setVisible(false);
-    resultsTable->setAlternatingRowColors(true);
-    
-    layout->addWidget(resultsTable);
-    
-    m_tabWidget->addTab(tab, "🔍 Search");
-}
+
 
 void MainWindow::setupMenuBar()
 {
@@ -550,6 +515,7 @@ void MainWindow::setupConnections()
     
     // Search connections
     connect(m_searchLineEdit, &QLineEdit::returnPressed, this, &MainWindow::onSearchFilaments);
+    connect(m_searchLineEdit, &QLineEdit::textChanged, this, &MainWindow::onSearchFilaments);
     
     // Keyboard shortcuts
     new QShortcut(QKeySequence::Delete, this, SLOT(onDeleteFilament()));
@@ -592,8 +558,19 @@ void MainWindow::refreshDisplay()
         colorLayout->setSpacing(5);
         
         QColor color;
+        
         if (!filament.colorHex.isEmpty()) {
-            color = QColor(filament.colorHex);
+            // Normalize hex color and ensure it starts with #
+            QString normalizedHex = filament.colorHex.trimmed();
+            if (!normalizedHex.startsWith('#')) {
+                normalizedHex = '#' + normalizedHex;
+            }
+            color = QColor(normalizedHex);
+            
+            // If color is still invalid, try to parse the color name
+            if (!color.isValid()) {
+                color = parseColor(filament.color);
+            }
         } else {
             // Legacy data: fall back to parsing the color name
             color = parseColor(filament.color);

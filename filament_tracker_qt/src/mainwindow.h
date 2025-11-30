@@ -89,7 +89,6 @@ private:
     void createCostAnalysisTab();
 #endif
     void createInventoryTab();
-    void createSearchTab();
     
     // Update methods
 #ifdef HAVE_CHARTS

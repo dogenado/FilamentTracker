@@ -2,6 +2,37 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.8] - 2025-11-28
+
+### Fixed
+- **Search Color Display Bug**: Fixed search results showing gray instead of hex colors
+  - Added missing colorHex field to searchFilaments() database query
+  - Updated field mapping to include colorHex in search results
+  - Search now uses hex colors consistently with main display
+
+### Removed
+- **Redundant Search Tab**: Removed duplicate search functionality from GUI
+  - Eliminated separate Search tab since main Filaments tab has integrated search
+  - Streamlined interface from 5 tabs to 4 tabs (3 without Charts)
+  - Cleaner user experience with focused functionality
+
+### Enhanced
+- **Real-time Search**: Added textChanged signal for immediate search results
+  - Search now triggers as you type, not just on Enter key
+  - Consistent color display in both initial load and search results
+  - Improved user experience with instant feedback
+
+### Technical
+- **Database Query Fix**: Updated searchFilaments() with proper colorHex retrieval
+  - Added f.color_hex to SELECT statement in search query
+  - Fixed field mapping indices for all print settings parameters
+  - Ensured data parity between initial load and search functionality
+
+- **Code Cleanup**: Removed unused createSearchTab() method and related code
+  - Eliminated redundant search interface components
+  - Simplified tab management and initialization
+  - Reduced codebase complexity
+
 ## [3.0.7] - 2025-11-28
 
 ### Fixed
