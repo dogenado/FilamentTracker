@@ -40,6 +40,7 @@ private slots:
     void validateInput();
     void onColorPickerClicked();
     void onTypeComboBoxChanged();
+    void onInheritSettingsClicked();
 
 private:
     void setupUI();
@@ -48,6 +49,8 @@ private:
     void updateColorPreview(const QColor &color);
     QColor getCurrentColor() const;
     QColor guessColorFromName(const QString &colorName) const;
+    void populateInheritSettingsComboBox();
+    void inheritSettingsFromFilament(int filamentId);
     QColor m_storedColor; // Store the actual selected color
 
     // Form fields
@@ -57,6 +60,8 @@ private:
     QFrame *m_colorPreviewLabel;
     QComboBox *m_typeComboBox;
     QLineEdit *m_otherTypeLineEdit;
+    QComboBox *m_inheritSettingsComboBox;
+    QPushButton *m_inheritSettingsButton;
     QSpinBox *m_spoolCountSpinBox;
     QDoubleSpinBox *m_weightSpinBox;
     QDoubleSpinBox *m_costSpinBox;

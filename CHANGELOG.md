@@ -2,6 +2,41 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.6] - 2025-11-28
+
+### Added
+- **Inherit Settings Feature**: Copy print settings from existing filaments
+  - New "Inherit Settings" section in Add Filament dialog
+  - Dropdown with all existing filaments (Brand - Color Type (ID) format)
+  - One-click settings transfer for same-brand, different-color filaments
+  - Intelligent inheritance that preserves user input
+
+### Enhanced
+- **User Experience**: Streamlined filament addition workflow
+  - Reduces repetitive data entry for multiple filaments from same brand
+  - Smart inheritance only fills empty basic info fields
+  - Clear visual feedback with confirmation messages
+  - Non-destructive settings transfer
+
+### Features
+- **Comprehensive Settings Transfer**: Copies all print parameters
+  - Temperature settings (nozzle, bed)
+  - Print parameters (speed, layer height, infill)
+  - Advanced settings (extrusion multiplier, scaling, retraction)
+  - Settings notes and documentation
+
+- **Smart UI Behavior**: Intuitive interface design
+  - Button only enabled when valid filament selected
+  - Formatted dropdown display for easy identification
+  - Help text explaining feature purpose
+  - Integration with existing clear form functionality
+
+### Technical
+- **Database Integration**: Seamless filament data retrieval
+  - Dynamic population of inheritable filaments
+  - Error handling for invalid selections
+  - Validation and user feedback systems
+
 ## [3.0.5] - 2025-11-28
 
 ### Fixed

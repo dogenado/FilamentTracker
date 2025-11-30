@@ -11,6 +11,8 @@ AddFilamentDialog::AddFilamentDialog(Database *database, QWidget *parent)
     , m_colorPreviewLabel(nullptr)
     , m_typeComboBox(nullptr)
     , m_otherTypeLineEdit(nullptr)
+    , m_inheritSettingsComboBox(nullptr)
+    , m_inheritSettingsButton(nullptr)
     , m_spoolCountSpinBox(nullptr)
     , m_weightSpinBox(nullptr)
     , m_costSpinBox(nullptr)
@@ -101,6 +103,29 @@ void AddFilamentDialog::setupUI()
     m_spoolCountSpinBox->setRange(0, 999);
     m_spoolCountSpinBox->setValue(1);
     basicLayout->addRow("Spool Count:", m_spoolCountSpinBox);
+    
+    // Inherit settings section
+    QGroupBox *inheritGroup = new QGroupBox("📋 Inherit Settings (Optional)");
+    QVBoxLayout *inheritLayout = new QVBoxLayout(inheritGroup);
+    
+    QHBoxLayout *inheritComboLayout = new QHBoxLayout();
+    m_inheritSettingsComboBox = new QComboBox();
+    m_inheritSettingsComboBox->setPlaceholderText("Select filament to inherit settings from...");
+    populateInheritSettingsComboBox();
+    inheritComboLayout->addWidget(m_inheritSettingsComboBox);
+    
+    m_inheritSettingsButton = new QPushButton("📥 Inherit Settings");
+    m_inheritSettingsButton->setEnabled(false);
+    inheritComboLayout->addWidget(m_inheritSettingsButton);
+    
+    inheritLayout->addLayout(inheritComboLayout);
+    
+    QLabel *inheritHelpLabel = new QLabel("Copy print settings from an existing filament (useful for same brand, different colors)");
+    inheritHelpLabel->setStyleSheet("font-size: 11px; color: #666;");
+    inheritHelpLabel->setWordWrap(true);
+    inheritLayout->addWidget(inheritHelpLabel);
+    
+    basicLayout->addRow(inheritGroup);
     
     m_notesTextEdit = new QTextEdit();
     m_notesTextEdit->setPlaceholderText("Additional notes about this filament...");
@@ -281,6 +306,10 @@ void AddFilamentDialog::setupUI()
     connect(m_cancelButton, &QPushButton::clicked, this, &AddFilamentDialog::onRejected);
     connect(m_colorPickerButton, &QPushButton::clicked, this, &AddFilamentDialog::onColorPickerClicked);
     connect(m_typeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &AddFilamentDialog::onTypeComboBoxChanged);
+    connect(m_inheritSettingsComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        m_inheritSettingsButton->setEnabled(index > 0);
+    });
+    connect(m_inheritSettingsButton, &QPushButton::clicked, this, &AddFilamentDialog::onInheritSettingsClicked);
     
     // Validate input as user types
     connect(m_brandLineEdit, &QLineEdit::textChanged, this, &AddFilamentDialog::validateInput);
@@ -451,6 +480,10 @@ void AddFilamentDialog::clearForm()
     m_otherTypeLineEdit->clear();
     m_otherTypeLineEdit->setVisible(false);
     m_spoolCountSpinBox->setValue(1);
+    
+    // Clear inherit settings
+    m_inheritSettingsComboBox->setCurrentIndex(0);
+    m_inheritSettingsButton->setEnabled(false);
     m_weightSpinBox->setValue(0.0);
     m_costSpinBox->setValue(0.0);
     m_currencyComboBox->setCurrentIndex(0);
@@ -540,6 +573,75 @@ QColor AddFilamentDialog::getCurrentColor() const
     
     // Default to gray if no valid color found
     return QColor(128, 128, 128);
+}
+
+void AddFilamentDialog::populateInheritSettingsComboBox()
+{
+    m_inheritSettingsComboBox->clear();
+    m_inheritSettingsComboBox->addItem("Select filament to inherit from...", -1);
+    
+    QList<Database::Filament> filaments = m_database->getAllFilaments();
+    for (const Database::Filament &filament : filaments) {
+        QString displayText = QString("%1 - %2 %3 (%4)")
+            .arg(filament.brand)
+            .arg(filament.color)
+            .arg(filament.filamentType)
+            .arg(filament.id);
+        m_inheritSettingsComboBox->addItem(displayText, filament.id);
+    }
+}
+
+void AddFilamentDialog::onInheritSettingsClicked()
+{
+    int currentIndex = m_inheritSettingsComboBox->currentIndex();
+    if (currentIndex <= 0) {
+        return; // No valid selection
+    }
+    
+    int filamentId = m_inheritSettingsComboBox->currentData().toInt();
+    if (filamentId > 0) {
+        inheritSettingsFromFilament(filamentId);
+    }
+}
+
+void AddFilamentDialog::inheritSettingsFromFilament(int filamentId)
+{
+    Database::Filament sourceFilament = m_database->getFilamentById(filamentId);
+    
+    if (sourceFilament.id <= 0) {
+        QMessageBox::warning(this, "Error", "Could not load filament settings.");
+        return;
+    }
+    
+    // Inherit print settings
+    m_nozzleTempSpinBox->setValue(sourceFilament.nozzleTemp);
+    m_bedTempSpinBox->setValue(sourceFilament.bedTemp);
+    m_printSpeedSpinBox->setValue(sourceFilament.printSpeed);
+    m_layerHeightSpinBox->setValue(sourceFilament.layerHeight);
+    m_infillSpinBox->setValue(sourceFilament.infillPercentage);
+    m_extrusionMultiplierSpinBox->setValue(sourceFilament.extrusionMultiplier);
+    m_scalingXSpinBox->setValue(sourceFilament.scalingX);
+    m_scalingYSpinBox->setValue(sourceFilament.scalingY);
+    m_scalingZSpinBox->setValue(sourceFilament.scalingZ);
+    m_retractionDistanceSpinBox->setValue(sourceFilament.retractionDistance);
+    m_retractionSpeedSpinBox->setValue(sourceFilament.retractionSpeed);
+    m_settingsNotesTextEdit->setPlainText(sourceFilament.settingsNotes);
+    
+    // Also inherit basic info that might be useful (but don't override user input)
+    if (m_brandLineEdit->text().isEmpty()) {
+        m_brandLineEdit->setText(sourceFilament.brand);
+    }
+    
+    if (m_typeComboBox->currentText() == "PLA" && m_typeComboBox->findText(sourceFilament.filamentType) >= 0) {
+        m_typeComboBox->setCurrentText(sourceFilament.filamentType);
+    }
+    
+    // Show success message
+    QMessageBox::information(this, "Settings Inherited", 
+        QString("Print settings have been inherited from:\n%1 - %2 %3")
+        .arg(sourceFilament.brand)
+        .arg(sourceFilament.color)
+        .arg(sourceFilament.filamentType));
 }
 
 QColor AddFilamentDialog::guessColorFromName(const QString &colorName) const
