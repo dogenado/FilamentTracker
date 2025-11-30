@@ -234,9 +234,17 @@ Database::Filament Database::getFilamentById(int id)
     }
     
     QSqlQuery query(m_db);
-    query.prepare("SELECT id, brand, color, color_hex, filament_type, spool_count, "
-                  "spool_weight, spool_cost, currency, created_date, notes "
-                  "FROM filaments WHERE id = ?");
+    query.prepare(R"(
+        SELECT f.id, f.brand, f.color, f.color_hex, f.filament_type, f.spool_count,
+               f.spool_weight, f.spool_cost, f.currency, f.created_date, f.notes,
+               ps.nozzle_temp, ps.bed_temp, ps.print_speed, ps.layer_height,
+               ps.infill_percentage, ps.extrusion_multiplier, ps.scaling_x,
+               ps.scaling_y, ps.scaling_z, ps.retraction_distance, ps.retraction_speed,
+               ps.notes as settings_notes
+        FROM filaments f
+        LEFT JOIN print_settings ps ON f.id = ps.filament_id
+        WHERE f.id = ?
+    )");
     query.addBindValue(id);
     
     if (query.exec() && query.next()) {
@@ -251,6 +259,20 @@ Database::Filament Database::getFilamentById(int id)
         filament.currency = query.value(8).toString();
         filament.createdDate = query.value(9).toString();
         filament.notes = query.value(10).toString();
+        
+        // Print settings
+        filament.nozzleTemp = query.value(11).toInt();
+        filament.bedTemp = query.value(12).toInt();
+        filament.printSpeed = query.value(13).toInt();
+        filament.layerHeight = query.value(14).toDouble();
+        filament.infillPercentage = query.value(15).toInt();
+        filament.extrusionMultiplier = query.value(16).toDouble();
+        filament.scalingX = query.value(17).toDouble();
+        filament.scalingY = query.value(18).toDouble();
+        filament.scalingZ = query.value(19).toDouble();
+        filament.retractionDistance = query.value(20).toDouble();
+        filament.retractionSpeed = query.value(21).toInt();
+        filament.settingsNotes = query.value(22).toString();
     }
     
     return filament;

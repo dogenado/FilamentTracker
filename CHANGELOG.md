@@ -2,6 +2,35 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.7] - 2025-11-28
+
+### Fixed
+- **Critical Inherit Settings Bug**: Fixed database query missing print settings
+  - getFilamentById() method was not retrieving print settings data
+  - Added proper JOIN with print_settings table in database query
+  - Inherit settings feature now works completely as intended
+
+### Enhanced
+- **Complete Settings Inheritance**: All print parameters now properly inherited
+  - Temperature settings (nozzle, bed) now transfer correctly
+  - Print parameters (speed, layer height, infill) now work
+  - Advanced settings (extrusion multiplier, scaling, retraction) functional
+  - Cost information (weight, cost, currency) inheritance working
+  - Settings notes are now properly transferred
+
+### Technical
+- **Database Query Fix**: Updated getFilamentById() with proper JOIN
+  - Added LEFT JOIN with print_settings table
+  - Fixed field mapping for all print settings parameters
+  - Resolved issue where inheritance appeared to work but set no values
+  - Enhanced error handling for missing print settings data
+
+### Quality
+- **Smart Value Inheritance**: Only inherits non-zero/empty values
+  - Prevents overwriting "Not set" special values
+  - Preserves user input while filling empty fields
+  - Improved validation logic for better user experience
+
 ## [3.0.6] - 2025-11-28
 
 ### Added

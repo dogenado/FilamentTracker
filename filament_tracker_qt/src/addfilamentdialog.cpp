@@ -613,19 +613,67 @@ void AddFilamentDialog::inheritSettingsFromFilament(int filamentId)
         return;
     }
     
-    // Inherit print settings
-    m_nozzleTempSpinBox->setValue(sourceFilament.nozzleTemp);
-    m_bedTempSpinBox->setValue(sourceFilament.bedTemp);
-    m_printSpeedSpinBox->setValue(sourceFilament.printSpeed);
-    m_layerHeightSpinBox->setValue(sourceFilament.layerHeight);
-    m_infillSpinBox->setValue(sourceFilament.infillPercentage);
-    m_extrusionMultiplierSpinBox->setValue(sourceFilament.extrusionMultiplier);
-    m_scalingXSpinBox->setValue(sourceFilament.scalingX);
-    m_scalingYSpinBox->setValue(sourceFilament.scalingY);
-    m_scalingZSpinBox->setValue(sourceFilament.scalingZ);
-    m_retractionDistanceSpinBox->setValue(sourceFilament.retractionDistance);
-    m_retractionSpeedSpinBox->setValue(sourceFilament.retractionSpeed);
-    m_settingsNotesTextEdit->setPlainText(sourceFilament.settingsNotes);
+    // Debug: Print what we're inheriting
+    qDebug() << "Inheriting from filament ID:" << filamentId;
+    qDebug() << "Source nozzle temp:" << sourceFilament.nozzleTemp;
+    qDebug() << "Source bed temp:" << sourceFilament.bedTemp;
+    qDebug() << "Source print speed:" << sourceFilament.printSpeed;
+    
+    // Inherit print settings (only if values are actually set)
+    if (sourceFilament.nozzleTemp > 0) {
+        m_nozzleTempSpinBox->setValue(sourceFilament.nozzleTemp);
+    }
+    if (sourceFilament.bedTemp > 0) {
+        m_bedTempSpinBox->setValue(sourceFilament.bedTemp);
+    }
+    if (sourceFilament.printSpeed > 0) {
+        m_printSpeedSpinBox->setValue(sourceFilament.printSpeed);
+    }
+    if (sourceFilament.layerHeight > 0.0) {
+        m_layerHeightSpinBox->setValue(sourceFilament.layerHeight);
+    }
+    if (sourceFilament.infillPercentage > 0) {
+        m_infillSpinBox->setValue(sourceFilament.infillPercentage);
+    }
+    if (sourceFilament.extrusionMultiplier > 0.0) {
+        m_extrusionMultiplierSpinBox->setValue(sourceFilament.extrusionMultiplier);
+    }
+    if (sourceFilament.scalingX > 0.0) {
+        m_scalingXSpinBox->setValue(sourceFilament.scalingX);
+    }
+    if (sourceFilament.scalingY > 0.0) {
+        m_scalingYSpinBox->setValue(sourceFilament.scalingY);
+    }
+    if (sourceFilament.scalingZ > 0.0) {
+        m_scalingZSpinBox->setValue(sourceFilament.scalingZ);
+    }
+    if (sourceFilament.retractionDistance > 0.0) {
+        m_retractionDistanceSpinBox->setValue(sourceFilament.retractionDistance);
+    }
+    if (sourceFilament.retractionSpeed > 0) {
+        m_retractionSpeedSpinBox->setValue(sourceFilament.retractionSpeed);
+    }
+    if (!sourceFilament.settingsNotes.isEmpty()) {
+        m_settingsNotesTextEdit->setPlainText(sourceFilament.settingsNotes);
+    }
+    
+    // Debug: Verify values were set
+    qDebug() << "Set nozzle temp to:" << m_nozzleTempSpinBox->value();
+    qDebug() << "Set bed temp to:" << m_bedTempSpinBox->value();
+    qDebug() << "Set print speed to:" << m_printSpeedSpinBox->value();
+    
+    // Also inherit cost information (but don't override user input)
+    if (m_weightSpinBox->value() == 0.0 && sourceFilament.spoolWeight > 0) {
+        m_weightSpinBox->setValue(sourceFilament.spoolWeight);
+    }
+    
+    if (m_costSpinBox->value() == 0.0 && sourceFilament.spoolCost > 0) {
+        m_costSpinBox->setValue(sourceFilament.spoolCost);
+    }
+    
+    if (m_currencyComboBox->currentText() == "USD" && !sourceFilament.currency.isEmpty()) {
+        m_currencyComboBox->setCurrentText(sourceFilament.currency);
+    }
     
     // Also inherit basic info that might be useful (but don't override user input)
     if (m_brandLineEdit->text().isEmpty()) {
