@@ -476,7 +476,47 @@ void SearchDialog::updateResults()
         
         m_resultsTable->setItem(row, 0, new QTableWidgetItem(QString::number(filament.id)));
         m_resultsTable->setItem(row, 1, new QTableWidgetItem(filament.brand));
-        m_resultsTable->setItem(row, 2, new QTableWidgetItem(filament.color));
+        
+        // Color column with swatch
+        QWidget *colorWidget = new QWidget();
+        QHBoxLayout *colorLayout = new QHBoxLayout(colorWidget);
+        colorLayout->setContentsMargins(5, 2, 5, 2);
+        colorLayout->setSpacing(5);
+        
+        QColor color;
+        
+        // Use hex color if available, otherwise fall back to parsing color name
+        if (!filament.colorHex.isEmpty() && filament.colorHex != "#000000") {
+            color = QColor(filament.colorHex);
+        } else {
+            // Legacy data: fall back to parsing the color name
+            color = QColor(filament.color);
+            if (!color.isValid()) {
+                // Try some common color names
+                QString lowerColor = filament.color.toLower();
+                if (lowerColor == "black") color = QColor(0, 0, 0);
+                else if (lowerColor == "white") color = QColor(255, 255, 255);
+                else if (lowerColor == "red") color = QColor(255, 0, 0);
+                else if (lowerColor == "green") color = QColor(0, 255, 0);
+                else if (lowerColor == "blue") color = QColor(0, 0, 255);
+                else if (lowerColor == "yellow") color = QColor(255, 255, 0);
+                else if (lowerColor == "orange") color = QColor(255, 165, 0);
+                else if (lowerColor == "purple") color = QColor(128, 0, 128);
+                else if (lowerColor == "pink") color = QColor(255, 192, 203);
+                else if (lowerColor == "gray" || lowerColor == "grey") color = QColor(128, 128, 128);
+                else color = QColor(128, 128, 128); // Default gray
+            }
+        }
+        
+        QWidget *swatch = createColorSwatch(color, filament.color);
+        colorLayout->addWidget(swatch);
+        
+        QLabel *colorLabel = new QLabel(filament.color);
+        colorLayout->addWidget(colorLabel);
+        colorLayout->addStretch();
+        
+        m_resultsTable->setCellWidget(row, 2, colorWidget);
+        
         m_resultsTable->setItem(row, 3, new QTableWidgetItem(filament.filamentType));
         m_resultsTable->setItem(row, 4, new QTableWidgetItem(QString::number(filament.spoolCount)));
         
@@ -509,6 +549,16 @@ void SearchDialog::updateResults()
     }
     
     updateStatus();
+}
+
+QWidget *SearchDialog::createColorSwatch(const QColor &color, const QString &tooltip) const
+{
+    QWidget *swatch = new QWidget();
+    swatch->setFixedSize(16, 16);
+    swatch->setStyleSheet(QString("QWidget { background-color: %1; border: 1px solid #ccc; border-radius: 2px; }")
+                         .arg(color.name()));
+    swatch->setToolTip(tooltip.isEmpty() ? color.name() : tooltip);
+    return swatch;
 }
 
 void SearchDialog::clearFilters()

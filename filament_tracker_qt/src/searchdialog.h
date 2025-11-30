@@ -20,6 +20,8 @@
 #include <QRadioButton>
 #include <QProgressBar>
 #include <QTimer>
+#include <QFrame>
+#include <QColor>
 
 #include "database.h"
 
@@ -49,6 +51,7 @@ private:
     void populateFilterCombos();
     void doSearch();
     bool passesFilters(const Database::Filament &filament);
+    QWidget *createColorSwatch(const QColor &color, const QString &tooltip = "") const;
 
     // Search controls
     QLineEdit *m_searchLineEdit;
