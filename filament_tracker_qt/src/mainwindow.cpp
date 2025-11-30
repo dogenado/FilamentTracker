@@ -950,7 +950,7 @@ void MainWindow::onAbout()
     QMessageBox::about(this, "About Filament Tracker",
         "<h3>🧵 Filament Tracker</h3>"
         "<p>A native desktop application for managing 3D printing filament inventory.</p>"
-        "<p><b>Version:</b> 1.0.0</p>"
+        "<p><b>Version:</b> 3.0.7</p>"
         "<p><b>License:</b> Unlicense (Public Domain)</p>"
         "<p><b>Features:</b></p>"
         "<ul>"
