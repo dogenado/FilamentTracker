@@ -2,6 +2,20 @@
 
 All notable changes to the 3D Printing Filament Tracker.
 
+## [3.0.5] - 2025-11-28
+
+### Fixed
+- **Extrusion Multiplier Precision**: Increased decimal precision for fine-tuning
+  - Updated from 2 to 3 decimal places (e.g., 0.94 → 0.945)
+  - Adjusted step size from 0.01 to 0.001 for granular control
+  - Enables precise extrusion settings for specialized filaments
+
+### Enhanced
+- **Print Settings Control**: Improved precision for critical print parameters
+  - Better support for filament-specific extrusion requirements
+  - Maintains existing range (0.1-2.0) for safety
+  - No impact on existing database entries
+
 ## [3.0.4] - 2025-11-28
 
 ### Added

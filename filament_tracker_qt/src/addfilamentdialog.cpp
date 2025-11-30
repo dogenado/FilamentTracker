@@ -183,8 +183,8 @@ void AddFilamentDialog::setupUI()
     
     m_extrusionMultiplierSpinBox = new QDoubleSpinBox();
     m_extrusionMultiplierSpinBox->setRange(0.1, 2.0);
-    m_extrusionMultiplierSpinBox->setDecimals(2);
-    m_extrusionMultiplierSpinBox->setSingleStep(0.01);
+    m_extrusionMultiplierSpinBox->setDecimals(3);
+    m_extrusionMultiplierSpinBox->setSingleStep(0.001);
     m_extrusionMultiplierSpinBox->setValue(1.0);
     paramLayout->addRow("Extrusion Multiplier:", m_extrusionMultiplierSpinBox);
     
